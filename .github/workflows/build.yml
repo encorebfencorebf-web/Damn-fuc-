@@ -10,7 +10,6 @@ permissions:
 
 env:
   HAXE_VERSION: 4.3.2
-  PROJECT_NAME: FunkinAvi
 
 jobs:
   build:
@@ -35,6 +34,7 @@ jobs:
         run: |
           haxelib install hmm --quiet
           haxelib run hmm install --quiet
+          haxelib install hscript-iris 1.1.3 --quiet
 
       - name: Configure Lime for Android
         run: |
@@ -48,7 +48,6 @@ jobs:
         run: haxelib run lime build android -armv7 -arm64 -final
 
       - name: Locate APK
-        id: apk
         run: |
           APK=$(find export -name "*.apk" | head -n 1)
           if [ -z "$APK" ]; then
@@ -56,13 +55,12 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$APK" "dist/${{ env.PROJECT_NAME }}-universal.apk"
-          echo "path=dist/${{ env.PROJECT_NAME }}-universal.apk" >> "$GITHUB_OUTPUT"
+          cp "$APK" dist/
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.PROJECT_NAME }}-universal-apk
+          name: android-universal-apk
           path: dist/*.apk
           if-no-files-found: error
 
@@ -70,7 +68,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: ${{ env.PROJECT_NAME }} build ${{ github.run_number }}
+          name: Build ${{ github.run_number }}
           body: |
             APK universal (32 bit armv7 + 64 bit arm64).
             Commit: ${{ github.sha }}
