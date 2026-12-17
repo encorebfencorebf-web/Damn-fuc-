@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="BedroomMick.png">
+<SubTexture name="BedroomMick idle0000" x="626" y="393" width="325" height="345" frameX="-86" frameY="-50" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0001" x="327" y="745" width="338" height="341" frameX="-82" frameY="-54" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0002" x="665" y="745" width="334" height="340" frameX="-83" frameY="-54" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0003" x="0" y="745" width="327" height="343" frameX="-85" frameY="-51" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0004" x="970" y="0" width="326" height="344" frameX="-85" frameY="-50" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0005" x="626" y="393" width="325" height="345" frameX="-86" frameY="-50" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick idle0006" x="626" y="393" width="325" height="345" frameX="-86" frameY="-50" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick down0000" x="1297" y="638" width="328" height="312" frameX="-112" frameY="-88" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick down0001" x="1297" y="322" width="313" height="316" frameX="-116" frameY="-78" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick down0002" x="1297" y="322" width="313" height="316" frameX="-116" frameY="-78" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick up0000" x="0" y="0" width="318" height="393" frameX="-88" frameY="-5" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick up0001" x="318" y="0" width="326" height="383" frameX="-85" frameY="-12" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick up0002" x="644" y="0" width="326" height="383" frameX="-85" frameY="-12" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick left0000" x="0" y="393" width="314" height="352" frameX="-90" frameY="-48" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick left0001" x="314" y="393" width="312" height="348" frameX="-99" frameY="-47" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick left0002" x="314" y="393" width="312" height="348" frameX="-99" frameY="-47" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick right0000" x="0" y="1089" width="429" height="317" frameX="-81" frameY="-83" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick right0001" x="1297" y="0" width="343" height="322" frameX="-86" frameY="-73" frameWidth="512" frameHeight="400" />
+<SubTexture name="BedroomMick right0002" x="1297" y="0" width="343" height="322" frameX="-86" frameY="-73" frameWidth="512" frameHeight="400" />
+</TextureAtlas>

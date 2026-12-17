@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="MinnieDevDeal.png">
+<SubTexture name="MinnieDevDeal UpPose0000" x="0" y="0" width="258" height="462" frameX="-174" frameY="-95" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal UpPose0001" x="258" y="0" width="276" height="460" frameX="-162" frameY="-98" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal DownPose0000" x="1540" y="0" width="346" height="401" frameX="-138" frameY="-157" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal DownPose0001" x="288" y="462" width="324" height="429" frameX="-146" frameY="-131" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal LeftPose0000" x="0" y="891" width="339" height="417" frameX="-124" frameY="-134" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal LeftPose0001" x="643" y="891" width="342" height="413" frameX="-137" frameY="-138" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal RightPose0000" x="534" y="0" width="358" height="431" frameX="-158" frameY="-127" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal RightPose0001" x="892" y="0" width="359" height="430" frameX="-150" frameY="-128" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0000" x="985" y="891" width="302" height="413" frameX="-150" frameY="-135" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0001" x="339" y="891" width="304" height="416" frameX="-152" frameY="-133" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0002" x="1251" y="426" width="288" height="421" frameX="-167" frameY="-128" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0003" x="1251" y="0" width="288" height="426" frameX="-166" frameY="-123" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0004" x="900" y="462" width="288" height="428" frameX="-166" frameY="-121" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0005" x="612" y="462" width="288" height="429" frameX="-166" frameY="-121" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0006" x="0" y="462" width="288" height="429" frameX="-166" frameY="-120" frameWidth="660" frameHeight="560" />
+<SubTexture name="MinnieDevDeal Idle0007" x="0" y="462" width="288" height="429" frameX="-166" frameY="-120" frameWidth="660" frameHeight="560" />
+</TextureAtlas>

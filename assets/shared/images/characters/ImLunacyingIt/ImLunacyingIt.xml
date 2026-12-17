@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="ImLunacyingIt.png" width="6283" height="6410">
+	<SubTexture name="idle0000.png" x="1136" y="2210" width="406" height="350" rotated="true" frameX="-186" frameY="-140" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0001.png" x="716" y="2205" width="418" height="350" rotated="true" frameX="-184" frameY="-128" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0002.png" x="1853" y="2210" width="424" height="354" rotated="true" frameX="-170" frameY="-122" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0003.png" x="806" y="1773" width="354" height="431" frameX="-170" frameY="-115" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0004.png" x="1388" y="0" width="433" height="357" rotated="true" frameX="-168" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0005.png" x="1523" y="1326" width="357" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0006.png" x="446" y="1343" width="358" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="idle0007.png" x="1164" y="1326" width="358" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="up0000.png" x="540" y="0" width="402" height="442" frameX="-96" frameY="-104" frameWidth="660" frameHeight="560" />
+	<SubTexture name="up0001.png" x="866" y="444" width="384" height="433" frameX="-128" frameY="-114" frameWidth="660" frameHeight="560" />
+	<SubTexture name="down0000.png" x="339" y="2122" width="376" height="397" frameX="-172" frameY="-150" frameWidth="660" frameHeight="560" />
+	<SubTexture name="down0001.png" x="1252" y="369" width="394" height="410" frameX="-143" frameY="-138" frameWidth="660" frameHeight="560" />
+	<SubTexture name="left0000.png" x="2093" y="346" width="420" height="297" rotated="true" frameX="-138" frameY="-126" frameWidth="660" frameHeight="560" />
+	<SubTexture name="left0001.png" x="2196" y="1657" width="266" height="433" frameX="-158" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="right0000.png" x="0" y="0" width="538" height="391" frameX="-122" frameY="-160" frameWidth="661" frameHeight="560" />
+	<SubTexture name="right0001.png" x="0" y="392" width="492" height="392" frameX="-138" frameY="-159" frameWidth="661" frameHeight="560" />
+	<SubTexture name="transition0000.png" x="1822" y="0" width="439" height="345" rotated="true" frameX="-129" frameY="-112" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0001.png" x="1949" y="701" width="344" height="440" frameX="-128" frameY="-111" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0002.png" x="1647" y="359" width="444" height="341" rotated="true" frameX="-131" frameY="-106" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0003.png" x="1603" y="780" width="344" height="449" frameX="-130" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0004.png" x="1509" y="1760" width="343" height="448" frameX="-132" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0005.png" x="0" y="1525" width="344" height="449" frameX="-130" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0006.png" x="1853" y="1760" width="342" height="448" frameX="-132" frameY="-103" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0007.png" x="1164" y="1760" width="344" height="449" frameX="-130" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0008.png" x="346" y="1778" width="448" height="343" rotated="true" frameX="-132" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0009.png" x="817" y="1323" width="346" height="449" frameX="-130" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0010.png" x="0" y="1155" width="444" height="369" rotated="true" frameX="-132" frameY="-106" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0011.png" x="866" y="878" width="370" height="444" frameX="-130" frameY="-107" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0012.png" x="943" y="0" width="444" height="368" rotated="true" frameX="-132" frameY="-107" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0013.png" x="0" y="786" width="448" height="368" rotated="true" frameX="-130" frameY="-103" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0014.png" x="450" y="894" width="366" height="448" frameX="-132" frameY="-103" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0015.png" x="494" y="444" width="371" height="449" frameX="-126" frameY="-102" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0016.png" x="1237" y="878" width="365" height="447" frameX="-143" frameY="-104" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0017.png" x="0" y="1975" width="338" height="444" frameX="-166" frameY="-107" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0018.png" x="1881" y="1230" width="356" height="426" frameX="-159" frameY="-124" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0019.png" x="1136" y="2210" width="406" height="350" rotated="true" frameX="-186" frameY="-140" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0020.png" x="716" y="2205" width="418" height="350" rotated="true" frameX="-184" frameY="-128" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0021.png" x="1853" y="2210" width="424" height="354" rotated="true" frameX="-170" frameY="-122" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0022.png" x="806" y="1773" width="354" height="431" frameX="-170" frameY="-115" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0023.png" x="1388" y="0" width="433" height="357" rotated="true" frameX="-168" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0024.png" x="1523" y="1326" width="357" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0025.png" x="446" y="1343" width="358" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+	<SubTexture name="transition0026.png" x="1164" y="1326" width="358" height="433" frameX="-166" frameY="-113" frameWidth="660" frameHeight="560" />
+</TextureAtlas>

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="lot.png">
+<SubTexture name="transform0000" x="0" y="0" width="354" height="555" frameX="-151" frameY="-63" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0001" x="354" y="0" width="348" height="554" frameX="-164" frameY="-76" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0002" x="0" y="555" width="318" height="530" frameX="-172" frameY="-100" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0003" x="1348" y="520" width="304" height="519" frameX="-167" frameY="-109" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0004" x="1034" y="555" width="308" height="520" frameX="-165" frameY="-108" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0005" x="0" y="1085" width="311" height="519" frameX="-163" frameY="-109" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0006" x="1348" y="0" width="333" height="520" frameX="-151" frameY="-110" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0007" x="311" y="1085" width="350" height="519" frameX="-142" frameY="-109" frameWidth="640" frameHeight="640" />
+<SubTexture name="transform0008" x="318" y="555" width="358" height="524" frameX="-136" frameY="-101" frameWidth="640" frameHeight="640" />
+<SubTexture name="down0000" x="732" y="1604" width="487" height="372" frameX="-89" frameY="-245" frameWidth="640" frameHeight="640" />
+<SubTexture name="down0001" x="1219" y="1604" width="483" height="365" frameX="-93" frameY="-251" frameWidth="640" frameHeight="640" />
+<SubTexture name="up0000" x="1029" y="0" width="319" height="541" frameX="-138" frameY="-78" frameWidth="640" frameHeight="640" />
+<SubTexture name="up0001" x="702" y="0" width="327" height="544" frameX="-137" frameY="-74" frameWidth="640" frameHeight="640" />
+<SubTexture name="right0000" x="1681" y="0" width="327" height="493" frameX="-197" frameY="-108" frameWidth="640" frameHeight="640" />
+<SubTexture name="right0001" x="2008" y="0" width="356" height="492" frameX="-186" frameY="-109" frameWidth="640" frameHeight="640" />
+<SubTexture name="left0000" x="0" y="1604" width="364" height="490" frameX="-88" frameY="-94" frameWidth="640" frameHeight="640" />
+<SubTexture name="left0001" x="364" y="1604" width="368" height="490" frameX="-77" frameY="-93" frameWidth="640" frameHeight="640" />
+<SubTexture name="idle0000" x="676" y="555" width="358" height="524" frameX="-136" frameY="-101" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0000" x="661" y="1085" width="222" height="500" frameX="-192" frameY="-106" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0001" x="1105" y="1085" width="229" height="497" frameX="-184" frameY="-95" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0002" x="2008" y="492" width="222" height="487" frameX="-192" frameY="-106" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0003" x="2008" y="979" width="279" height="487" frameX="-162" frameY="-105" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0004" x="883" y="1085" width="222" height="500" frameX="-178" frameY="-106" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0005" x="1334" y="1085" width="229" height="497" frameX="-179" frameY="-95" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0006" x="1681" y="493" width="222" height="487" frameX="-178" frameY="-106" frameWidth="640" frameHeight="640" />
+<SubTexture name="dance0007" x="2008" y="979" width="279" height="487" frameX="-162" frameY="-105" frameWidth="640" frameHeight="640" />
+</TextureAtlas>

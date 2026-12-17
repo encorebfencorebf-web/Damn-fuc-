@@ -1,0 +1,205 @@
+##### source/Main.hx (baris ~3) [ganti]
+
+##### source/Main.hx (baris ~16) [sisip-perkiraan]
+import mobile.backend.MobileScaleMode;
+import openfl.events.KeyboardEvent;
+#if COPYSTATE_ALLOWED
+import states.CopyState;
+#end
+
+##### source/Main.hx (baris ~124) [ganti]
+
+##### source/backend/discord/Discord.hx (baris ~13) [ganti]
+	private static var presence:DiscordRichPresence = #if (hxdiscord_rpc > "1.2.4") new DiscordRichPresence(); #else DiscordRichPresence.create(); #end
+
+##### source/backend/menu/MusicBeatState.hx (baris ~25) [sisip-perkiraan]
+	public var touchPad:TouchPad;
+	public var touchPadCam:FlxCamera;
+	public var mobileControls:IMobileControls;
+	public var mobileControlsCam:FlxCamera;
+
+	public function addTouchPad(DPad:String, Action:String)
+	{
+		touchPad = new TouchPad(DPad, Action);
+		add(touchPad);
+	}
+
+	public function removeTouchPad()
+
+##### source/backend/Paths.hx (baris ~552) [sisip]
+			#if (linux || ios)
+			else if (FileSystem.exists(findFile(key)))
+				return true;
+			#end
+
+##### source/backend/Paths.hx (baris ~685) [sisip-perkiraan]
+
+	#if (linux || ios)
+	static function findFile(key:String):String {
+		var targetParts:Array<String> = key.replace('\\', '/').split('/');
+		if (targetParts.length == 0) return null;
+
+		var baseDir:String = targetParts.shift();
+		var searchDirs:Array<String> = [
+			mods(Mods.currentModDirectory + '/' + baseDir),
+			mods(baseDir)
+		];
+
+
+##### source/backend/Paths.hx (baris ~800) [sisip]
+
+	public static function readDirectory(directory:String):Array<String>
+	{
+		#if MODS_ALLOWED
+		return FileSystem.readDirectory(directory);
+		#else
+		var dirs:Array<String> = [];
+		for(dir in Assets.list().filter(folder -> folder.startsWith(directory)))
+		{
+			@:privateAccess
+			for(library in lime.utils.Assets.libraries.keys())
+			{
+
+##### source/import.hx (baris ~42) [sisip-perkiraan]
+//Mobile Controls
+import mobile.objects.MobileControls;
+import mobile.objects.IMobileControls;
+import mobile.objects.Hitbox;
+import mobile.objects.TouchPad;
+import mobile.objects.TouchButton;
+import mobile.input.MobileInputID;
+import mobile.backend.MobileData;
+import mobile.input.MobileInputManager;
+import mobile.backend.TouchUtil;
+
+// Android
+
+##### source/import.hx (baris ~100) [sisip-perkiraan]
+import mobile.backend.StorageUtil;
+
+##### source/gameObjects/ui/MusicPlayer.hx (baris ~227) [ganti]
+
+		#if mobile
+		if (instance.touchPad.buttonC.justPressed || instance.controls.RESET)
+		{
+			playbackRate = 1;
+			setPlaybackRate();
+
+			FlxG.sound.music.time = 0;
+			if (FreeplayState.vocals != null)
+				FreeplayState.vocals.time = 0;
+
+			updateTimeTxt();
+
+##### source/gameObjects/ui/MusicPlayer.hx (baris ~227) [sisip]
+		#end
+
+##### source/states/options/ControlsSubState.hx (baris ~276) [ganti]
+			if(controls.UI_LEFT_P || controls.UI_RIGHT_P || FlxG.gamepads.anyJustPressed(DPAD_LEFT) || FlxG.gamepads.anyJustPressed(DPAD_RIGHT) ||
+
+##### source/states/options/GameplaySettingsSubState.hx (baris ~156) [sisip-perkiraan]
+
+	function onChangeVibration()
+	{
+		if(ClientPrefs.data.gameOverVibration)
+		{
+			Haptic.vibrate(0, 500);
+		}
+	}
+
+##### source/states/options/NotesSubState.hx (baris ~169) [ganti]
+		var tipText:String;
+
+		if (controls.mobileC) {
+			tipText = "Press C to Reset the selected Note Part.";
+			tipY = 0;
+		} else {
+			tipText = "Press RELOAD to Reset the selected Note Part.";
+		}
+
+		var tip:FlxText = new FlxText(tipX, tipY, 0, tipText, 16);
+
+##### source/states/options/OptionsState.hx (baris ~3) [sisip-perkiraan]
+import flixel.addons.transition.FlxTransitionableState;
+import mobile.substates.MobileControlSelectSubState;
+#if (target.threaded)
+import sys.thread.Thread;
+import sys.thread.Mutex;
+#end
+
+##### source/states/options/OptionsState.hx (baris ~146) [ganti]
+
+##### source/states/options/OptionsState.hx (baris ~148) [sisip-perkiraan]
+    var exiting:Bool = false;
+
+##### source/states/options/VisualsUISubState.hx (baris ~10) [sisip-perkiraan]
+	public static var pauseMusics:Array<String> = ['None', 'Breakfast', 'Tea Time'];
+
+##### source/shaders/RGBPalette.hx (baris ~3) [ganti]
+
+##### source/states/FlashingState.hx (baris ~17) [hook-akhir-create]
+		#end
+
+		#if mobile
+		addTouchPad("NONE", "A_B");
+		#end
+
+##### source/states/menus/FreeplayState.hx (baris ~140) [ganti]
+
+##### source/states/menus/FreeplayState.hx (baris ~189) [ganti]
+
+##### source/states/menus/FreeplayState.hx (baris ~206) [hook-akhir-create]
+
+		#if mobile
+		addTouchPad("LEFT_FULL", "A_B_C_X_Y_Z");
+		#end
+		
+
+##### source/states/menus/FreeplayState.hx (baris ~264) [sisip-perkiraan]
+				
+
+##### source/states/PlayState.hx (baris ~2643) [ganti]
+		#if mobile
+		if ((controls.PAUSE
+			 #if android
+			 || FlxG.android.justReleased.BACK
+			 #else
+			 || touchPad.buttonP.justPressed
+			 #end)
+			 && (startedCountdown && canPause))
+
+##### source/states/PlayState.hx (baris ~6018) [sisip-perkiraan]
+
+	#if mobile
+	public function makeLuaTouchPad(DPadMode:String, ActionMode:String) {
+		if(members.contains(luaTouchPad)) return;
+
+		if(!variables.exists("luaTouchPad"))
+			variables.set("luaTouchPad", luaTouchPad);
+
+		luaTouchPad = new TouchPad(DPadMode, ActionMode, NONE);
+		luaTouchPad.alpha = ClientPrefs.data.controlsAlpha;
+	}
+	#end
+
+##### source/states/menus/StoryMenuState.hx (baris ~148) [hook-akhir-create]
+
+		#if mobile
+		addTouchPad("LEFT_FULL", "A_B_X_Y");
+		#end
+
+##### source/states/menus/TitleState.hx (baris ~221) [hook-akhir-create]
+			MobileData.init();
+
+##### source/states/editors/ChartingState.hx (baris ~505) [ganti]
+
+##### source/substates/GameOverScreens.hx (baris ~20) [sisip-perkiraan]
+import lime.ui.Haptic;
+
+
+##### source/substates/PauseScreens.hx (baris ~166) [hook-akhir-create]
+
+		#if mobile
+		addTouchPad(PlayState.chartingMode ? "LEFT_FULL" : "UP_DOWN", "A");
+		addTouchPadCamera();
+		#end

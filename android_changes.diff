@@ -1,0 +1,1560 @@
+##### source/Main.hx
+--- vanilla
++++ android
+@@ -1,7 +1,3 @@
+ package;
+-
+-#if android
+-import android.content.Context;
+-#end
+ 
+ import debug.FPSCounter;
+@@ -16,19 +12,16 @@
+ import openfl.events.Event;
+ import openfl.display.StageScaleMode;
++import lime.system.System as LimeSystem;
+ import lime.app.Application;
+ import states.TitleState;
++import mobile.backend.MobileScaleMode;
++import openfl.events.KeyboardEvent;
++#if COPYSTATE_ALLOWED
++import states.CopyState;
++#end
+ 
+ #if linux
+ import lime.graphics.Image;
+-#end
+ 
+-//crash handler stuff
+-#if CRASH_HANDLER
+-import openfl.events.UncaughtErrorEvent;
+-import haxe.CallStack;
+-import haxe.io.Path;
+-#end
+-
+-#if linux
+ @:cppInclude('./external/gamemode_client.h')
+ @:cppFileCode('
+@@ -51,4 +44,10 @@
+ 	public static var fpsVar:FPSCounter;
+ 
++	#if mobile
++	public static final platform:String = "Phones";
++	#else
++	public static final platform:String = "PCs";
++	#end
++
+ 	// You can pretty much ignore everything from here on - your code should go in your states.
+ 
+@@ -56,4 +55,8 @@
+ 	{
+ 		Lib.current.addChild(new Main());
++		#if cpp
++        cpp.NativeGc.enable(true);
++        cpp.NativeGc.run(true);
++        #end
+ 	}
+ 
+@@ -61,10 +64,19 @@
+ 	{
+ 		super();
++		#if mobile
++		#if android
++		StorageUtil.requestPermissions();
++		#end
++		Sys.setCwd(StorageUtil.getStorageDirectory());
++		#end
++		backend.CrashHandler.init();
+ 
+-		// Credits to MAJigsaw77 (he's the og author for this code)
+-		#if android
+-		Sys.setCwd(Path.addTrailingSlash(Context.getExternalFilesDir()));
+-		#elseif ios
+-		Sys.setCwd(lime.system.System.applicationStorageDirectory);
++		#if windows
++		@:functionCode("
++		#include <windows.h>
++		#include <winuser.h>
++		setProcessDPIAware() // allows for more crisp visuals
++		DisableProcessWindowsGhosting() // lets you move the window and such if it's not responding
++		")
+ 		#end
+ 
+@@ -91,4 +103,5 @@
+ 	private function setupGame():Void
+ 	{
++		#if (openfl <= "9.2.0")
+ 		var stageWidth:Int = Lib.current.stage.stageWidth;
+ 		var stageHeight:Int = Lib.current.stage.stageHeight;
+@@ -102,4 +115,8 @@
+ 			game.height = Math.ceil(stageHeight / game.zoom);
+ 		}
++		#else
++		if (game.zoom == -1.0)
++			game.zoom = 1.0;
++		#end
+ 	
+ 		#if LUA_ALLOWED Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(psychlua.CallbackHandler.call)); #end
+@@ -107,7 +124,6 @@
+ 		ClientPrefs.loadDefaultKeys();
+ 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
+-		addChild(new FlxGame(game.width, game.height, game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
++		addChild(new FlxGame(game.width, game.height, #if COPYSTATE_ALLOWED !CopyState.checkExistingFiles() ? CopyState : #end game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
+ 
+-		#if !mobile
+ 		fpsVar = new FPSCounter(10, 3, 0xFFFFFF);
+ 		addChild(fpsVar);
+@@ -117,5 +133,4 @@
+ 			fpsVar.visible = ClientPrefs.data.showFPS;
+ 		}
+-		#end
+ 
+ 		#if linux
+@@ -124,11 +139,11 @@
+ 		#end
+ 
++		#if desktop
++		FlxG.stage.addEventListener(KeyboardEvent.KEY_UP, toggleFullScreen);
++		#end
++
+ 		#if html5
+ 		FlxG.autoPause = false;
+ 		FlxG.mouse.visible = false;
+-		#end
+-		
+-		#if CRASH_HANDLER
+-		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
+ 		#end
+ 
+@@ -137,6 +152,17 @@
+ 		#end
+ 
++		#if android
++		FlxG.android.preventDefaultKeys = [BACK];
++		#end
++
++		#if mobile
++		LimeSystem.allowScreenTimeout = ClientPrefs.data.screensaver;
++		FlxG.scaleMode = new MobileScaleMode();
++		#end
++
+ 		// shader coords fix
+ 		FlxG.signals.gameResized.add(function (w, h) {
++			if(fpsVar != null)
++				fpsVar.positionFPS(10, 3, Math.min(Lib.current.stage.stageWidth / FlxG.width, Lib.current.stage.stageHeight / FlxG.height));
+ 		     if (FlxG.cameras != null) {
+ 			   for (cam in FlxG.cameras.list) {
+@@ -158,47 +184,8 @@
+ 	}
+ 
+-	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
+-	// very cool person for real they don't get enough credit for their work
+-	#if CRASH_HANDLER
+-	function onCrash(e:UncaughtErrorEvent):Void
+-	{
+-		var errMsg:String = "";
+-		var path:String;
+-		var callStack:Array<StackItem> = CallStack.exceptionStack(true);
+-		var dateNow:String = Date.now().toString();
+-
+-		dateNow = dateNow.replace(" ", "_");
+-		dateNow = dateNow.replace(":", "'");
+-
+-		path = "./crash/" + "PsychEngine_" + dateNow + ".txt";
+-
+-		for (stackItem in callStack)
+-		{
+-			switch (stackItem)
+-			{
+-				case FilePos(s, file, line, column):
+-					errMsg += file + " (line " + line + ")\n";
+-				default:
+-					Sys.println(stackItem);
+-			}
+-		}
+-
+-		errMsg += "\nUncaught Error: " + e.error + "\nPlease report this error to the GitHub page: https://github.com/ShadowMario/FNF-PsychEngine\n\n> Crash Handler written by: sqirra-rng";
+-
+-		if (!FileSystem.exists("./crash/"))
+-			FileSystem.createDirectory("./crash/");
+-
+-		File.saveContent(path, errMsg + "\n");
+-
+-		Sys.println(errMsg);
+-		Sys.println("Crash dump saved in " + Path.normalize(path));
+-
+-		Application.current.window.alert(errMsg, "Error!");
+-		#if DISCORD_ALLOWED
+-		DiscordClient.shutdown();
+-		#end
+-		Sys.exit(1);
++	function toggleFullScreen(event:KeyboardEvent){
++		if(Controls.instance.justReleased('fullscreen'))
++			FlxG.fullscreen = !FlxG.fullscreen;
+ 	}
+-	#end
+ }
+ 
+
+##### source/backend/data/ClientPrefs.hx
+--- vanilla
++++ android
+@@ -9,4 +9,19 @@
+ // Add a variable here and it will get automatically saved
+ @:structInit class SaveVariables {
++	// Mobile and Mobile Controls Releated
++	public var extraButtons:String = "NONE"; // mobile extra button option
++	public var hitboxPos:Bool = true; // hitbox extra button position option
++	public var dynamicColors:Bool = true; // yes cause its cool -Karim
++	public var controlsAlpha:Float = FlxG.onMobile ? 0.6 : 0;
++	public var screensaver:Bool = false;
++	public var wideScreen:Bool = false;
++	#if android
++	public var storageType:String = "EXTERNAL_DATA";
++	#end
++	public var hitboxType:String = "Gradient";
++	public var popUpRating:Bool = true;
++	public var vsync:Bool = false;
++	public var gameOverVibration:Bool = false;
++
+ 	public var downScroll:Bool = false;
+ 	public var middleScroll:Bool = false;
+@@ -105,5 +120,7 @@
+ 		
+ 		'debug_1'		=> [SEVEN],
+-		'debug_2'		=> [EIGHT]
++		'debug_2'		=> [EIGHT],
++		
++		'fullscreen'	=> [F11]
+ 	];
+ 	public static var gamepadBinds:Map<String, Array<FlxGamepadInputID>> = [
+@@ -123,4 +140,21 @@
+ 		'reset'			=> [BACK]
+ 	];
++	public static var mobileBinds:Map<String, Array<MobileInputID>> = [
++		'note_up'		=> [NOTE_UP, UP2],
++		'note_left'		=> [NOTE_LEFT, LEFT2],
++		'note_down'		=> [NOTE_DOWN, DOWN2],
++		'note_right'	=> [NOTE_RIGHT, RIGHT2],
++
++		'ui_up'			=> [UP, NOTE_UP],
++		'ui_left'		=> [LEFT, NOTE_LEFT],
++		'ui_down'		=> [DOWN, NOTE_DOWN],
++		'ui_right'		=> [RIGHT, NOTE_RIGHT],
++
++		'accept'		=> [A],
++		'back'			=> [B],
++		'pause'			=> [#if android NONE #else P #end],
++		'reset'			=> [NONE]
++	];
++	public static var defaultMobileBinds:Map<String, Array<MobileInputID>> = null;
+ 	public static var defaultKeys:Map<String, Array<FlxKey>> = null;
+ 	public static var defaultButtons:Map<String, Array<FlxGamepadInputID>> = null;
+@@ -143,6 +177,8 @@
+ 		var keyBind:Array<FlxKey> = keyBinds.get(key);
+ 		var gamepadBind:Array<FlxGamepadInputID> = gamepadBinds.get(key);
++		var mobileBind:Array<MobileInputID> = mobileBinds.get(key);
+ 		while(keyBind != null && keyBind.contains(NONE)) keyBind.remove(NONE);
+ 		while(gamepadBind != null && gamepadBind.contains(NONE)) gamepadBind.remove(NONE);
++		while(mobileBind != null && mobileBind.contains(NONE)) mobileBind.remove(NONE);
+ 	}
+ 
+@@ -151,4 +187,5 @@
+ 		defaultKeys = keyBinds.copy();
+ 		defaultButtons = gamepadBinds.copy();
++		defaultMobileBinds = mobileBinds.copy();
+ 	}
+ 
+@@ -165,4 +202,5 @@
+ 		save.data.keyboard = keyBinds;
+ 		save.data.gamepad = gamepadBinds;
++		save.data.mobile = mobileBinds;
+ 		save.flush();
+ 		FlxG.log.add("Settings saved!");
+@@ -233,4 +271,9 @@
+ 					if(gamepadBinds.exists(control)) gamepadBinds.set(control, keys);
+ 			}
++			if(save.data.mobile != null) {
++				var loadedControls:Map<String, Array<MobileInputID>> = save.data.mobile;
++				for (control => keys in loadedControls)
++					if(mobileBinds.exists(control)) mobileBinds.set(control, keys);
++			}
+ 			reloadVolumeKeys();
+ 		}
+@@ -252,7 +295,8 @@
+ 	public static function toggleVolumeKeys(?turnOn:Bool = true)
+ 	{
+-		FlxG.sound.muteKeys = turnOn ? TitleState.muteKeys : [];
+-		FlxG.sound.volumeDownKeys = turnOn ? TitleState.volumeDownKeys : [];
+-		FlxG.sound.volumeUpKeys = turnOn ? TitleState.volumeUpKeys : [];
++		final emptyArray = [];
++		FlxG.sound.muteKeys = (!Controls.instance.mobileC && turnOn) ? TitleState.muteKeys : emptyArray;
++		FlxG.sound.volumeDownKeys = (!Controls.instance.mobileC && turnOn) ? TitleState.volumeDownKeys : emptyArray;
++		FlxG.sound.volumeUpKeys = (!Controls.instance.mobileC && turnOn) ? TitleState.volumeUpKeys : emptyArray;
+ 	}
+ }
+
+##### source/backend/discord/Discord.hx
+--- vanilla
++++ android
+@@ -11,5 +11,5 @@
+ 	private static final _defaultID:String = "863222024192262205";
+ 	public static var clientID(default, set):String = _defaultID;
+-	private static var presence:DiscordRichPresence = DiscordRichPresence.create();
++	private static var presence:DiscordRichPresence = #if (hxdiscord_rpc > "1.2.4") new DiscordRichPresence(); #else DiscordRichPresence.create(); #end
+ 
+ 	public static function check()
+@@ -55,9 +55,9 @@
+ 	public static function initialize()
+ 	{
+-		var discordHandlers:DiscordEventHandlers = DiscordEventHandlers.create();
++		var discordHandlers:DiscordEventHandlers = #if (hxdiscord_rpc > "1.2.4") new DiscordEventHandlers(); #else DiscordEventHandlers.create(); #end
+ 		discordHandlers.ready = cpp.Function.fromStaticFunction(onReady);
+ 		discordHandlers.disconnected = cpp.Function.fromStaticFunction(onDisconnected);
+ 		discordHandlers.errored = cpp.Function.fromStaticFunction(onError);
+-		Discord.Initialize(clientID, cpp.RawPointer.addressOf(discordHandlers), 1, null);
++		Discord.Initialize(clientID, cpp.RawPointer.addressOf(discordHandlers), #if (hxdiscord_rpc > "1.2.4") false #else 1 #end, null);
+ 
+ 		if(!isInitialized) trace("Discord Client initialized");
+@@ -119,5 +119,5 @@
+ 	}
+ 
+-	#if MODS_ALLOWED
++	#if (MODS_ALLOWED && DISCORD_ALLOWED)
+ 	public static function loadModRPC()
+ 	{
+
+##### source/backend/Mods.hx
+--- vanilla
++++ android
+@@ -52,5 +52,5 @@
+ 		var modsFolder:String = Paths.mods();
+ 		if(FileSystem.exists(modsFolder)) {
+-			for (folder in FileSystem.readDirectory(modsFolder))
++			for (folder in Paths.readDirectory(modsFolder))
+ 			{
+ 				var path = haxe.io.Path.join([modsFolder, folder]);
+@@ -229,2 +229,3 @@
+ 	}
+ }
++
+
+##### source/backend/Paths.hx
+--- vanilla
++++ android
+@@ -17,5 +17,4 @@
+ 
+ import haxe.Json;
+-
+ 
+ #if MODS_ALLOWED
+@@ -58,4 +57,7 @@
+ 		// run the garbage collector for good measure lmfao
+ 		System.gc();
++		#if cpp
++		cpp.NativeGc.run(true);
++		#end
+ 	}
+ 
+@@ -109,4 +111,6 @@
+ 		}
+ 		#end
++		if(library == "mobile")
++			return getSharedPath('mobile/$file');
+ 
+ 		if (library != null)
+@@ -332,4 +336,8 @@
+ 				if (FileSystem.exists(mods('$mod/$key')))
+ 					return true;
++			#if (linux || ios)
++				else if (FileSystem.exists(findFile('$mod/$key')))
++					return true;
++			#end
+ 
+ 			if (FileSystem.exists(mods(Mods.currentModDirectory + '/' + key)) || FileSystem.exists(mods(key)))
+@@ -338,4 +346,8 @@
+ 			if (FileSystem.exists(mods('$key')))
+ 				return true;
++			#if (linux || ios)
++			else if (FileSystem.exists(findFile(key)))
++				return true;
++			#end
+ 		}
+ 		#end
+@@ -470,5 +482,5 @@
+ 	#if MODS_ALLOWED
+ 	inline static public function mods(key:String = '') {
+-		return 'mods/' + key;
++		return  #if mobile Sys.getCwd() + #end 'mods/' + key;
+ 	}
+ 
+@@ -525,4 +537,12 @@
+ 				return fileToCheck;
+ 			}
++			#if (linux || ios)
++			else
++				{
++					var newPath:String = findFile(key);
++					if (newPath != null)
++						return newPath;
++				}
++			#end
+ 		}
+ 
+@@ -531,6 +551,65 @@
+ 			if(FileSystem.exists(fileToCheck))
+ 				return fileToCheck;
+-		}
+-		return 'mods/' + key;
++			#if (linux || ios)
++			else
++			{
++				var newPath:String = findFile(key);
++				if (newPath != null)
++					return newPath;
++			}
++			#end
++		}
++		return #if mobile Sys.getCwd() + #end 'mods/' + key;
++	}
++	#end
++
++	#if (linux || ios)
++	static function findFile(key:String):String {
++		var targetParts:Array<String> = key.replace('\\', '/').split('/');
++		if (targetParts.length == 0) return null;
++
++		var baseDir:String = targetParts.shift();
++		var searchDirs:Array<String> = [
++			mods(Mods.currentModDirectory + '/' + baseDir),
++			mods(baseDir)
++		];
++
++		for (part in targetParts) {
++			if (part == '') continue;
++
++			var nextDir:String = findNodeInDirs(searchDirs, part);
++			if (nextDir == null) {
++				return null;
++			}
++
++			searchDirs = [nextDir];
++		}
++
++		return searchDirs[0];
++	}
++
++	static function findNodeInDirs(dirs:Array<String>, key:String):String {
++		for (dir in dirs) {
++			var node:String = findNode(dir, key);
++			if (node != null) {
++				return dir + '/' + node;
++			}
++		}
++		return null;
++	}
++
++	static function findNode(dir:String, key:String):String {
++		try {
++			var allFiles:Array<String> = Paths.readDirectory(dir);
++			var fileMap:Map<String, String> = new Map();
++
++			for (file in allFiles) {
++				fileMap.set(file.toLowerCase(), file);
++			}
++
++			return fileMap.get(key.toLowerCase());
++		} catch (e:Dynamic) {
++			return null;
++		}
+ 	}
+ 	#end
+@@ -618,4 +697,25 @@
+ 	}*/
+ 	#end
++
++	public static function readDirectory(directory:String):Array<String>
++	{
++		#if MODS_ALLOWED
++		return FileSystem.readDirectory(directory);
++		#else
++		var dirs:Array<String> = [];
++		for(dir in Assets.list().filter(folder -> folder.startsWith(directory)))
++		{
++			@:privateAccess
++			for(library in lime.utils.Assets.libraries.keys())
++			{
++				if(library != 'default' && Assets.exists('$library:$dir') && (!dirs.contains('$library:$dir') || !dirs.contains(dir)))
++					dirs.push('$library:$dir');
++				else if(Assets.exists(dir) && !dirs.contains(dir))
++					dirs.push(dir);
++			}
++		}
++		return dirs.map(dir -> dir.substr(dir.lastIndexOf("/") + 1));
++		#end
++	}
+ }
+ 
+
+##### source/backend/data/WeekData.hx
+--- vanilla
++++ android
+@@ -124,5 +124,5 @@
+ 				}
+ 
+-				for (file in FileSystem.readDirectory(directory))
++				for (file in Paths.readDirectory(directory))
+ 				{
+ 					var path = haxe.io.Path.join([directory, file]);
+
+##### source/gameObjects/ui/MusicPlayer.hx
+--- vanilla
++++ android
+@@ -199,6 +199,7 @@
+ 		}
+ 		updatePlaybackTxt();
+-	
+-		if (instance.controls.RESET)
++
++		#if mobile
++		if (instance.touchPad.buttonC.justPressed || instance.controls.RESET)
+ 		{
+ 			playbackRate = 1;
+@@ -211,4 +212,17 @@
+ 			updateTimeTxt();
+ 		}
++		#else
++		if (instance.controls.RESET)
++		{
++			playbackRate = 1;
++			setPlaybackRate();
++
++			FlxG.sound.music.time = 0;
++			if (FreeplayState.vocals != null)
++				FreeplayState.vocals.time = 0;
++
++			updateTimeTxt();
++		}
++		#end
+ 	}
+ 
+@@ -250,5 +264,8 @@
+ 		if (playingMusic)
+ 		{
+-			instance.bottomText.text = "Press SPACE to Pause / Press ESCAPE to Exit / Press R to Reset the Song";
++			if (instance.controls.mobileC)
++				instance.bottomText.text = "Press X to Pause / Press B to Exit / Press C to Reset the Song";
++			else
++				instance.bottomText.text = "Press SPACE to Pause / Press ESCAPE to Exit / Press R to Reset the Song";
+ 			positionSong();
+ 			
+@@ -365,2 +382,3 @@
+ 	}
+ }
++
+
+##### source/psychlua/HScript.hx
+--- vanilla
++++ android
+@@ -97,4 +97,5 @@
+ 		set('PlayState', PlayState);
+ 		set('Paths', Paths);
++		set('StorageUtil', StorageUtil);
+ 		set('Conductor', Conductor);
+ 		set('ClientPrefs', ClientPrefs);
+@@ -296,5 +297,5 @@
+ 		set('remove', FlxG.state.remove);
+ 
+-		if(PlayState.instance == FlxG.state)
++                if(PlayState.instance == FlxG.state)
+ 		{
+ 			set('addBehindGF', PlayState.instance.addBehindGF);
+@@ -303,4 +304,59 @@
+ 			setSpecialObject(PlayState.instance, false, PlayState.instance.instancesExclude);
+ 		}
++
++        #if LUA_ALLOWED
++		#if mobile
++		set("addTouchPad", (DPadMode:String, ActionMode:String) -> {
++			PlayState.instance.makeLuaTouchPad(DPadMode, ActionMode);
++			PlayState.instance.addLuaTouchPad();
++		  });
++		#end
++
++		#if mobile
++		set("removeTouchPad", () -> {
++			PlayState.instance.removeLuaTouchPad();
++		});
++		#end
++
++		#if mobile
++		set("addTouchPadCamera", () -> {
++			if(PlayState.instance.luaTouchPad == null){
++				FunkinLua.luaTrace('addTouchPadCamera: TPAD does not exist.');
++				return;
++			}
++			PlayState.instance.addLuaTouchPadCamera();
++		});
++		#end
++
++		#if mobile
++		set("touchPadJustPressed", function(button:Dynamic):Bool {
++			if(PlayState.instance.luaTouchPad == null){
++			  //FunkinLua.luaTrace('touchPadJustPressed: TPAD does not exist.');
++			  return false;
++			}
++		  return PlayState.instance.luaTouchPadJustPressed(button);
++		});
++		#end
++
++		#if mobile
++		set("touchPadPressed", function(button:Dynamic):Bool {
++			if(PlayState.instance.luaTouchPad == null){
++				//FunkinLua.luaTrace('touchPadPressed: TPAD does not exist.');
++				return false;
++			}
++			return PlayState.instance.luaTouchPadPressed(button);
++		});
++		#end
++
++		#if mobile
++		set("touchPadJustReleased", function(button:Dynamic):Bool {
++			if(PlayState.instance.luaTouchPad == null){
++				//FunkinLua.luaTrace('touchPadJustReleased: TPAD does not exist.');
++				return false;
++			}
++			return PlayState.instance.luaTouchPadJustReleased(button);
++		});
++		#end
++        #end
+ 
+ 		if(varsToBring != null) {
+@@ -489,2 +545,3 @@
+ }
+ #end
++
+
+##### source/psychlua/LuaUtils.hx
+--- vanilla
++++ android
+@@ -161,8 +161,5 @@
+ 					var errorTitle = 'Mod name: ' + Mods.currentModDirectory;
+ 					var errorMsg = 'An error occurred: $e';
+-					#if windows
+-					lime.app.Application.current.window.alert(errorMsg, errorTitle);
+-					#end
+-					trace('$errorTitle - $errorMsg');
++					CoolUtil.showPopUp(errorMsg, errorTitle);
+ 				}
+ 			}
+@@ -407,8 +404,24 @@
+ 		#elseif mac
+ 		return 'mac';
+-		#elseif html5
++		#elseif hl
++		return 'hashlink';
++		#elseif (html5 || emscripten || nodejs || winjs || electron)
+ 		return 'browser';
+ 		#elseif android
+ 		return 'android';
++		#elseif webos
++		return 'webos';
++		#elseif tvos
++		return 'tvos';
++		#elseif watchos
++		return 'watchos';
++		#elseif air
++		return 'air';
++		#elseif flash
++		return 'flash';
++		#elseif (ios || iphonesim)
++		return 'ios';
++		#elseif neko
++		return 'neko';
+ 		#elseif switch
+ 		return 'switch';
+@@ -514,2 +527,3 @@
+ 	}
+ }
++
+
+##### source/states/menus/CreditsState.hx
+--- vanilla
++++ android
+@@ -39,35 +39,84 @@
+ 		#end
+ 
++		#if mobile
++		var defaultListMobile:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
++			['Template Team'],
++			['Ali Alafandy', 'alafandy', 'Templator of Psych Engine', 'https://youtube.com/@alialafandy', '000080'],
++			[''],
++			['Mobile Porting Team'],
++			['mcagabe19', 'lily', 'Head Porter of Psych Engine Mobile', 'https://www.youtube.com/@mcagabe19', 'FFE7C0'],
++			['Karim Akra', 'karim', 'Assistant Porter/Helper #1 of Psych Engine Mobile', 'https://youtube.com/@Karim0690', 'FFB4F0'],
++			['Moxie', 'moxie', 'Helper #2 of Psych Engine Mobile', 'https://twitter.com/moxie_specalist', 'F592C4'],
++			[''],
++			['Psych Engine Team'],
++			['Shadow Mario', 'shadowmario', 'Main Programmer and Head of Psych Engine', 'https://ko-fi.com/shadowmario', '444444'],
++			['Riveren', 'riveren', 'Main Artist/Animator of Psych Engine', 'https://twitter.com/riverennn', '14967B'],
++			[''],
++			['Former Engine Members'],
++			['bb-panzu', 'bb', 'Ex-Programmer of Psych Engine', 'https://twitter.com/bbsub3', '3E813A'],
++			['shubs', '', 'Ex-Programmer of Psych Engine\nI don\'t support them.', '', 'A1A1A1'],
++			[''],
++			['Engine Contributors'],
++			['CrowPlexus', 'crowplexus', 'Input System v3, Major Help and Other PRs', 'https://twitter.com/crowplexus', 'A1A1A1'],
++			['Keoiki', 'keoiki', 'Note Splash Animations and Latin Alphabet', 'https://twitter.com/Keoiki_', 'D2D2D2'],
++			['SqirraRNG', 'sqirra', 'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari', 'E1843A'],
++			['EliteMasterEric', 'mastereric', 'Runtime Shaders support', 'https://twitter.com/EliteMasterEric', 'FFBD40'],
++			['PolybiusProxy', 'proxy', '.MP4 Video Loader Library (hxCodec)', 'https://twitter.com/polybiusproxy', 'DCD294'],
++			['Tahir', 'tahir', 'Implementing & Maintaining SScript and Other PRs', 'https://twitter.com/tahirk618', 'A04397'],
++			['iFlicky', 'flicky', 'Composer of Psync and Tea Time\nMade the Dialogue Sounds', 'https://twitter.com/flicky_i', '9E29CF'],
++			['KadeDev', 'kade', 'Fixed some issues on Chart Editor and Other PRs', 'https://twitter.com/kade0912', '64A250'],
++			['superpowers04', 'superpowers04', 'LUA JIT Fork', 'https://twitter.com/superpowers04', 'B957ED'],
++			['CheemsAndFriends', 'face', 'Creator of FlxAnimate\n(Icon will be added later)', 'https://twitter.com/CheemsnFriendos', 'A1A1A1'],
++			[''],
++			["Funkin' Crew"],
++			['ninjamuffin99', 'ninjamuffin99', "Programmer of Friday Night Funkin'", 'https://twitter.com/ninja_muffin99', 'CF2D2D'],
++			['PhantomArcade', 'phantomarcade', "Animator of Friday Night Funkin'", 'https://twitter.com/PhantomArcade3K', 'FADC45'],
++			['evilsk8r', 'evilsk8r', "Artist of Friday Night Funkin'", 'https://twitter.com/evilsk8r', '5ABD4B'],
++			['kawaisprite', 'kawaisprite', "Composer of Friday Night Funkin'", 'https://twitter.com/kawaisprite', '378FC7']
++		];
++		#else
+ 		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
++			['Template Team'],
++			['Ali Alafandy', 'alafandy', 'Templator of Psych Engine', 'https://youtube.com/@alialafandy', '000080'],
++			[''],
+ 			['Psych Engine Team'],
+-			['Shadow Mario',		'shadowmario',		'Main Programmer and Head of Psych Engine',					 'https://ko-fi.com/shadowmario',		'444444'],
+-			['Riveren',				'riveren',			'Main Artist/Animator of Psych Engine',						 'https://twitter.com/riverennn',		'14967B'],
++			['Shadow Mario', 'shadowmario', 'Main Programmer and Head of Psych Engine', 'https://ko-fi.com/shadowmario', '444444'],
++			['Riveren', 'riveren', 'Main Artist/Animator of Psych Engine', 'https://twitter.com/riverennn', '14967B'],
+ 			[''],
+ 			['Former Engine Members'],
+-			['bb-panzu',			'bb',				'Ex-Programmer of Psych Engine',							 'https://twitter.com/bbsub3',			'3E813A'],
+-			['shubs',				'',					'Ex-Programmer of Psych Engine\nI don\'t support them.',	 '',									'A1A1A1'],
++			['bb-panzu', 'bb', 'Ex-Programmer of Psych Engine', 'https://twitter.com/bbsub3', '3E813A'],
++			['shubs', '', 'Ex-Programmer of Psych Engine\nI don\'t support them.', '', 'A1A1A1'],
+ 			[''],
+ 			['Engine Contributors'],
+-			['CrowPlexus',			'crowplexus',		'Input System v3, Major Help and Other PRs',				 'https://twitter.com/crowplexus',		'A1A1A1'],
+-			['Keoiki',				'keoiki',			'Note Splash Animations and Latin Alphabet',				 'https://twitter.com/Keoiki_',			'D2D2D2'],
+-			['SqirraRNG',			'sqirra',			'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari',		'E1843A'],
+-			['EliteMasterEric',		'mastereric',		'Runtime Shaders support',									 'https://twitter.com/EliteMasterEric',	'FFBD40'],
+-			['PolybiusProxy',		'proxy',			'.MP4 Video Loader Library (hxCodec)',						 'https://twitter.com/polybiusproxy',	'DCD294'],
+-			['Tahir',				'tahir',			'Implementing & Maintaining SScript and Other PRs',			 'https://twitter.com/tahirk618',		'A04397'],
+-			['iFlicky',				'flicky',			'Composer of Psync and Tea Time\nMade the Dialogue Sounds',	 'https://twitter.com/flicky_i',		'9E29CF'],
+-			['KadeDev',				'kade',				'Fixed some issues on Chart Editor and Other PRs',			 'https://twitter.com/kade0912',		'64A250'],
+-			['superpowers04',		'superpowers04',	'LUA JIT Fork',												 'https://twitter.com/superpowers04',	'B957ED'],
+-			['CheemsAndFriends',	'face',	'Creator of FlxAnimate\n(Icon will be added later, merry christmas!)',	 'https://twitter.com/CheemsnFriendos',	'A1A1A1'],
++			['CrowPlexus', 'crowplexus', 'Input System v3, Major Help and Other PRs', 'https://twitter.com/crowplexus', 'A1A1A1'],
++			['Keoiki', 'keoiki', 'Note Splash Animations and Latin Alphabet', 'https://twitter.com/Keoiki_', 'D2D2D2'],
++			['SqirraRNG', 'sqirra', 'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari', 'E1843A'],
++			['EliteMasterEric', 'mastereric', 'Runtime Shaders support', 'https://twitter.com/EliteMasterEric', 'FFBD40'],
++			['PolybiusProxy', 'proxy', '.MP4 Video Loader Library (hxCodec)', 'https://twitter.com/polybiusproxy', 'DCD294'],
++			['Tahir', 'tahir', 'Implementing & Maintaining SScript and Other PRs', 'https://twitter.com/tahirk618', 'A04397'],
++			['iFlicky', 'flicky', 'Composer of Psync and Tea Time\nMade the Dialogue Sounds', 'https://twitter.com/flicky_i', '9E29CF'],
++			['KadeDev', 'kade', 'Fixed some issues on Chart Editor and Other PRs', 'https://twitter.com/kade0912', '64A250'],
++			['superpowers04', 'superpowers04', 'LUA JIT Fork', 'https://twitter.com/superpowers04', 'B957ED'],
++			['CheemsAndFriends', 'face', 'Creator of FlxAnimate\n(Icon will be added later)', 'https://twitter.com/CheemsnFriendos', 'A1A1A1'],
+ 			[''],
+ 			["Funkin' Crew"],
+-			['ninjamuffin99',		'ninjamuffin99',	"Programmer of Friday Night Funkin'",						 'https://twitter.com/ninja_muffin99',	'CF2D2D'],
+-			['PhantomArcade',		'phantomarcade',	"Animator of Friday Night Funkin'",							 'https://twitter.com/PhantomArcade3K',	'FADC45'],
+-			['evilsk8r',			'evilsk8r',			"Artist of Friday Night Funkin'",							 'https://twitter.com/evilsk8r',		'5ABD4B'],
+-			['kawaisprite',			'kawaisprite',		"Composer of Friday Night Funkin'",							 'https://twitter.com/kawaisprite',		'378FC7']
++			['ninjamuffin99', 'ninjamuffin99', "Programmer of Friday Night Funkin'", 'https://twitter.com/ninja_muffin99', 'CF2D2D'],
++			['PhantomArcade', 'phantomarcade', "Animator of Friday Night Funkin'", 'https://twitter.com/PhantomArcade3K', 'FADC45'],
++			['evilsk8r', 'evilsk8r', "Artist of Friday Night Funkin'", 'https://twitter.com/evilsk8r', '5ABD4B'],
++			['kawaisprite', 'kawaisprite', "Composer of Friday Night Funkin'", 'https://twitter.com/kawaisprite', '378FC7']
+ 		];
+-		
+-		for(i in defaultList) {
++		#end
++
++		#if mobile
++		for(i in defaultListMobile)
++		{
+ 			creditsStuff.push(i);
+ 		}
++		#else
++		for(i in defaultList)
++		{
++			creditsStuff.push(i);
++		}
++		#end
+ 	
+ 		for (i in 0...creditsStuff.length)
+@@ -128,4 +177,9 @@
+ 		intendedColor = bg.color;
+ 		changeSelection();
++
++		#if mobile
++		addTouchPad("UP_DOWN", "A_B");
++		#end
++
+ 		super.create();
+ 	}
+
+##### source/states/FlashingState.hx
+--- vanilla
++++ android
+@@ -11,5 +11,10 @@
+ 	public static var leftState:Bool = false;
+ 
++	#if mobile
++	var warnTextMobile:FlxText;
++	#else
+ 	var warnText:FlxText;
++	#end
++	
+ 	override function create()
+ 	{
+@@ -19,14 +24,35 @@
+ 		add(bg);
+ 
+-		warnText = new FlxText(0, 0, FlxG.width,
+-			"Hey, watch out!\n
+-			This Mod contains some flashing lights!\n
+-			Press ENTER to disable them now or go to Options Menu.\n
+-			Press ESCAPE to ignore this message.\n
+-			You've been warned!",
+-			32);
++		#if mobile
++		var guhMobile:String = "Hey, watch out!\n
++		This Mod contains some flashing lights!\n
++		Press A to disable them now or go to Options Menu.\n
++		Press B to ignore this message.\n
++		You've been warned!";
++		#else
++		var guh:String = "Hey, watch out!\n
++		This Mod contains some flashing lights!\n
++		Press ENTER to disable them now or go to Options Menu.\n
++		Press ESCAPE to ignore this message.\n
++		You've been warned!";
++		#end
++		
++		controls.isInSubstate = false; // qhar I hate it
++
++		#if mobile
++		warnTextMobile = new FlxText(0, 0, FlxG.width, guhMobile, 32);
++		warnTextMobile.setFormat("VCR OSD Mono", 32, FlxColor.WHITE, CENTER);
++		warnTextMobile.screenCenter(Y);
++		add(warnTextMobile);
++		#else
++		warnText = new FlxText(0, 0, FlxG.width, guh, 32);
+ 		warnText.setFormat("VCR OSD Mono", 32, FlxColor.WHITE, CENTER);
+ 		warnText.screenCenter(Y);
+ 		add(warnText);
++		#end
++
++		#if mobile
++		addTouchPad("NONE", "A_B");
++		#end
+ 	}
+ 
+@@ -43,4 +69,12 @@
+ 					ClientPrefs.saveSettings();
+ 					FlxG.sound.play(Paths.sound('confirmMenu'));
++					
++					#if mobile
++					FlxFlicker.flicker(warnTextMobile, 1, 0.1, false, true, function(flk:FlxFlicker) {
++						new FlxTimer().start(0.5, function (tmr:FlxTimer) {
++							MusicBeatState.switchState(new TitleState());
++						});
++					});
++					#else
+ 					FlxFlicker.flicker(warnText, 1, 0.1, false, true, function(flk:FlxFlicker) {
+ 						new FlxTimer().start(0.5, function (tmr:FlxTimer) {
+@@ -48,6 +82,15 @@
+ 						});
+ 					});
++					#end
+ 				} else {
+ 					FlxG.sound.play(Paths.sound('cancelMenu'));
++					
++					#if mobile
++					FlxTween.tween(warnTextMobile, {alpha: 0}, 1, {
++						onComplete: function (twn:FlxTween) {
++							MusicBeatState.switchState(new TitleState());
++						}
++					});
++					#else
+ 					FlxTween.tween(warnText, {alpha: 0}, 1, {
+ 						onComplete: function (twn:FlxTween) {
+@@ -55,4 +98,5 @@
+ 						}
+ 					});
++					#end
+ 				}
+ 			}
+
+##### source/states/menus/FreeplayState.hx
+--- vanilla
++++ android
+@@ -109,5 +109,4 @@
+ 			var icon:HealthIcon = new HealthIcon(songs[i].songCharacter);
+ 			icon.sprTracker = songText;
+-
+ 			
+ 			// too laggy with a lot of songs, so i had to recode the logic for it
+@@ -137,5 +136,4 @@
+ 
+ 		add(scoreText);
+-
+ 
+ 		missingTextBG = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+@@ -161,5 +159,12 @@
+ 		add(bottomBG);
+ 
+-		var leText:String = "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.";
++        var leText:String;
++
++        if (controls.mobileC) {
++			leText = "Press X to listen to the Song / Press C to open the Gameplay Changers Menu / Press Y to Reset your Score and Accuracy.";
++        } else {
++			leText = "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.";
++        }
++		
+ 		bottomString = leText;
+ 		var size:Int = 16;
+@@ -174,4 +179,9 @@
+ 		changeSelection();
+ 		updateTexts();
++
++		#if mobile
++		addTouchPad("LEFT_FULL", "A_B_C_X_Y_Z");
++		#end
++		
+ 		super.create();
+ 	}
+@@ -181,4 +191,9 @@
+ 		persistentUpdate = true;
+ 		super.closeSubState();
++
++		#if mobile
++		removeTouchPad();
++		addTouchPad("LEFT_FULL", "A_B_C_X_Y_Z");
++		#end
+ 	}
+ 
+@@ -220,5 +235,10 @@
+ 
+ 		var shiftMult:Int = 1;
+-		if(FlxG.keys.pressed.SHIFT) shiftMult = 3;
++
++		#if mobile
++		if((FlxG.keys.pressed.SHIFT || touchPad.buttonZ.pressed) && !player.playingMusic) shiftMult = 3;
++		#else
++		if(FlxG.keys.pressed.SHIFT && !player.playingMusic) shiftMult = 3;
++		#end
+ 
+ 		if (!player.playingMusic)
+@@ -241,4 +261,5 @@
+ 					holdTime = 0;	
+ 				}
++				
+ 				if (controls.UI_UP_P)
+ 				{
+@@ -307,10 +328,12 @@
+ 		}
+ 
+-		if(FlxG.keys.justPressed.CONTROL && !player.playingMusic)
++		#if mobile
++		if((FlxG.keys.justPressed.CONTROL || touchPad.buttonC.justPressed) && !player.playingMusic)
+ 		{
+ 			persistentUpdate = false;
+ 			openSubState(new GameplayChangersSubstate());
+-		}
+-		else if(FlxG.keys.justPressed.SPACE)
++			removeTouchPad();
++		}
++		else if(FlxG.keys.justPressed.SPACE || touchPad.buttonX.justPressed)
+ 		{
+ 			if(instPlaying != curSelected && !player.playingMusic)
+@@ -405,5 +428,111 @@
+ 			#end
+ 		}
+-		else if(controls.RESET && !player.playingMusic)
++		else if((controls.RESET || touchPad.buttonY.justPressed) && !player.playingMusic)
++		{
++			persistentUpdate = false;
++			openSubState(new ResetScoreSubState(songs[curSelected].songName, curDifficulty, songs[curSelected].songCharacter));
++			removeTouchPad();
++			FlxG.sound.play(Paths.sound('scrollMenu'));
++		}
++		#else
++		if((FlxG.keys.justPressed.CONTROL) && !player.playingMusic)
++		{
++			persistentUpdate = false;
++			openSubState(new GameplayChangersSubstate());
++		}
++		else if(FlxG.keys.justPressed.SPACE)
++		{
++			if(instPlaying != curSelected && !player.playingMusic)
++			{
++				destroyFreeplayVocals();
++				FlxG.sound.music.volume = 0;
++
++				Mods.currentModDirectory = songs[curSelected].folder;
++				var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
++				PlayState.SONG = Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
++				if (PlayState.SONG.needsVoices)
++				{
++					vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
++					FlxG.sound.list.add(vocals);
++					vocals.persist = true;
++					vocals.looped = true;
++				}
++				else if (vocals != null)
++				{
++					vocals.stop();
++					vocals.destroy();
++					vocals = null;
++				}
++
++				FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 0.8);
++				if(vocals != null) //Sync vocals to Inst
++				{
++					vocals.play();
++					vocals.volume = 0.8;
++				}
++				instPlaying = curSelected;
++
++				player.playingMusic = true;
++				player.curTime = 0;
++				player.switchPlayMusic();
++			}
++			else if (instPlaying == curSelected && player.playingMusic)
++			{
++				player.pauseOrResume(player.paused);
++			}
++		}
++		else if (controls.ACCEPT && !player.playingMusic)
++		{
++			persistentUpdate = false;
++			var songLowercase:String = Paths.formatToSongPath(songs[curSelected].songName);
++			var poop:String = Highscore.formatSong(songLowercase, curDifficulty);
++			/*#if MODS_ALLOWED
++			if(!FileSystem.exists(Paths.modsJson(songLowercase + '/' + poop)) && !FileSystem.exists(Paths.json(songLowercase + '/' + poop))) {
++			#else
++			if(!OpenFlAssets.exists(Paths.json(songLowercase + '/' + poop))) {
++			#end
++				poop = songLowercase;
++				curDifficulty = 1;
++				trace('Couldnt find file');
++			}*/
++			trace(poop);
++
++			try
++			{
++				PlayState.SONG = Song.loadFromJson(poop, songLowercase);
++				PlayState.isStoryMode = false;
++				PlayState.storyDifficulty = curDifficulty;
++
++				trace('CURRENT WEEK: ' + WeekData.getWeekFileName());
++				if(colorTween != null) {
++					colorTween.cancel();
++				}
++			}
++			catch(e:Dynamic)
++			{
++				trace('ERROR! $e');
++
++				var errorStr:String = e.toString();
++				if(errorStr.startsWith('[file_contents,assets/data/')) errorStr = 'Missing file: ' + errorStr.substring(34, errorStr.length-1); //Missing chart
++				missingText.text = 'ERROR WHILE LOADING CHART:\n$errorStr';
++				missingText.screenCenter(Y);
++				missingText.visible = true;
++				missingTextBG.visible = true;
++				FlxG.sound.play(Paths.sound('cancelMenu'));
++
++				updateTexts(elapsed);
++				super.update(elapsed);
++				return;
++			}
++			LoadingState.loadAndSwitchState(new PlayState());
++
++			FlxG.sound.music.volume = 0;
++					
++			destroyFreeplayVocals();
++			#if (MODS_ALLOWED && DISCORD_ALLOWED)
++			DiscordClient.loadModRPC();
++			#end
++		}
++		else if((controls.RESET) && !player.playingMusic)
+ 		{
+ 			persistentUpdate = false;
+@@ -411,4 +540,5 @@
+ 			FlxG.sound.play(Paths.sound('scrollMenu'));
+ 		}
++		#end
+ 
+ 		updateTexts(elapsed);
+@@ -588,2 +718,3 @@
+ 	}
+ }
++
+
+##### source/states/menus/MainMenuState.hx
+--- vanilla
++++ android
+@@ -18,8 +18,19 @@
+ 		'story_mode',
+ 		'freeplay',
+-		#if MODS_ALLOWED 'mods', #end
+-		#if ACHIEVEMENTS_ALLOWED 'awards', #end
++		
++		#if MODS_ALLOWED
++		'mods',
++		#end
++		
++		#if ACHIEVEMENTS_ALLOWED
++		'awards',
++		#end
++		
+ 		'credits',
+-		#if !switch 'donate', #end
++		
++		#if !switch
++		'donate',
++		#end
++		
+ 		'options'
+ 	];
+@@ -109,4 +120,8 @@
+ 		#end
+ 
++		#if mobile
++		addTouchPad("UP_DOWN", "A_B_E");
++		#end
++
+ 		super.create();
+ 
+@@ -140,4 +155,5 @@
+ 			}
+ 
++			#if mobile
+ 			if (controls.ACCEPT)
+ 			{
+@@ -201,6 +217,72 @@
+ 				}
+ 			}
+-			#if desktop
+-			if (controls.justPressed('debug_1'))
++			else if (controls.justPressed('debug_1') || touchPad.buttonE.justPressed)
++			{
++				selectedSomethin = true;
++				MusicBeatState.switchState(new MasterEditorMenu());
++			}
++			#else
++			if (controls.ACCEPT)
++			{
++				FlxG.sound.play(Paths.sound('confirmMenu'));
++				if (optionShit[curSelected] == 'donate')
++				{
++					CoolUtil.browserLoad('https://ninja-muffin24.itch.io/funkin');
++				}
++				else
++				{
++					selectedSomethin = true;
++
++					if (ClientPrefs.data.flashing)
++						FlxFlicker.flicker(magenta, 1.1, 0.15, false);
++
++					FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, false, false, function(flick:FlxFlicker)
++					{
++						switch (optionShit[curSelected])
++						{
++							case 'story_mode':
++								MusicBeatState.switchState(new StoryMenuState());
++							case 'freeplay':
++								MusicBeatState.switchState(new FreeplayState());
++
++							#if MODS_ALLOWED
++							case 'mods':
++								MusicBeatState.switchState(new ModsMenuState());
++							#end
++
++							#if ACHIEVEMENTS_ALLOWED
++							case 'awards':
++								MusicBeatState.switchState(new AchievementsMenuState());
++							#end
++
++							case 'credits':
++								MusicBeatState.switchState(new CreditsState());
++							case 'options':
++								MusicBeatState.switchState(new OptionsState());
++								OptionsState.onPlayState = false;
++								if (PlayState.SONG != null)
++								{
++									PlayState.SONG.arrowSkin = null;
++									PlayState.SONG.splashSkin = null;
++									PlayState.stageUI = 'normal';
++								}
++						}
++					});
++
++					for (i in 0...menuItems.members.length)
++					{
++						if (i == curSelected)
++							continue;
++						FlxTween.tween(menuItems.members[i], {alpha: 0}, 0.4, {
++							ease: FlxEase.quadOut,
++							onComplete: function(twn:FlxTween)
++							{
++								menuItems.members[i].kill();
++							}
++						});
++					}
++				}
++			}
++			else if (controls.justPressed('debug_1'))
+ 			{
+ 				selectedSomethin = true;
+
+##### source/states/PlayState.hx
+--- vanilla
++++ android
+@@ -208,4 +208,5 @@
+ 	public var camGame:FlxCamera;
+ 	public var camOther:FlxCamera;
++	public var luaTpadCam:FlxCamera;
+ 	public var cameraSpeed:Float = 1;
+ 
+@@ -264,4 +265,8 @@
+ 	public var startCallback:Void->Void = null;
+ 	public var endCallback:Void->Void = null;
++
++	#if mobile
++	public var luaTouchPad:TouchPad;
++	#end
+ 
+ 	override public function create()
+@@ -301,9 +306,12 @@
+ 		camHUD = new FlxCamera();
+ 		camOther = new FlxCamera();
++		luaTpadCam = new FlxCamera();
+ 		camHUD.bgColor.alpha = 0;
+ 		camOther.bgColor.alpha = 0;
++		luaTpadCam.bgColor.alpha = 0;
+ 
+ 		FlxG.cameras.add(camHUD, false);
+ 		FlxG.cameras.add(camOther, false);
++		FlxG.cameras.add(luaTpadCam, false);
+ 		grpNoteSplashes = new FlxTypedGroup<NoteSplash>();
+ 
+@@ -409,5 +417,5 @@
+ 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+ 		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
+-			for (file in FileSystem.readDirectory(folder))
++			for (file in Paths.readDirectory(folder))
+ 			{
+ 				#if LUA_ALLOWED
+@@ -502,4 +510,5 @@
+ 
+ 		var splash:NoteSplash = new NoteSplash(100, 100);
++		splash.setupNoteSplash(100, 100);
+ 		grpNoteSplashes.add(splash);
+ 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
+@@ -599,5 +608,5 @@
+ 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
+ 		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'data/$songName/'))
+-			for (file in FileSystem.readDirectory(folder))
++			for (file in Paths.readDirectory(folder))
+ 			{
+ 				#if LUA_ALLOWED
+@@ -613,4 +622,11 @@
+ 		#end
+ 
++		#if mobile
++		addMobileControls();
++		mobileControls.instance.visible = true;
++		mobileControls.onButtonDown.add(onButtonPress);
++		mobileControls.onButtonUp.add(onButtonRelease);
++		#end
++
+ 		startCallback();
+ 		RecalculateRating();
+@@ -635,4 +651,11 @@
+ 		cacheCountdown();
+ 		cachePopUpScore();
++
++		#if mobile
++		#if !android
++		addTouchPad("NONE", "P");
++ 		addTouchPadCamera();
++		#end
++		#end
+ 
+ 		super.create();
+@@ -941,4 +964,8 @@
+ 	public function startCountdown()
+ 	{
++		#if mobile
++		mobileControls.instance.visible = true;
++		#end
++		
+ 		if(startedCountdown) {
+ 			callOnScripts('onStartCountdown');
+@@ -1087,5 +1114,5 @@
+ 				daNote.ignoreNote = true;
+ 
+-				daNote.kill();
++				if(!ClientPrefs.data.lowQuality || !ClientPrefs.data.popUpRating || !cpuControlled) daNote.kill();
+ 				unspawnNotes.remove(daNote);
+ 				daNote.destroy();
+@@ -1651,5 +1678,12 @@
+ 		}
+ 
+-		if (controls.PAUSE && startedCountdown && canPause)
++		#if mobile
++		if ((controls.PAUSE
++			 #if android
++			 || FlxG.android.justReleased.BACK
++			 #else
++			 || touchPad.buttonP.justPressed
++			 #end)
++			 && (startedCountdown && canPause))
+ 		{
+ 			var ret:Dynamic = callOnScripts('onPause', null, true);
+@@ -1658,4 +1692,14 @@
+ 			}
+ 		}
++		#else
++		if (controls.PAUSE && startedCountdown && canPause)
++		{
++			var ret:Dynamic = callOnScripts('onPause', null, true);
++			if(ret != LuaUtils.Function_Stop)
++			{
++				openPauseMenu();
++			}
++		}
++		#end
+ 
+ 		if(!endingSong && !inCutscene && allowDebugKeys)
+@@ -1877,5 +1921,5 @@
+ 	}
+ 
+-	function openChartEditor()
++	public function openChartEditor()
+ 	{
+ 		FlxG.camera.followLerp = 0;
+@@ -2288,4 +2332,12 @@
+ 	public function endSong()
+ 	{
++		#if mobile
++		mobileControls.instance.visible =
++		#if !android
++		touchPad.visible =
++		#end
++		false;
++		#end
++		
+ 		//Should kill you if you tried to cheat
+ 		if(!startingSong) {
+@@ -2485,4 +2537,5 @@
+ 		}
+ 
++		if(ClientPrefs.data.popUpRating) {
+ 		rating.loadGraphic(Paths.image(uiPrefix + daRating.image + uiSuffix));
+ 		rating.screenCenter();
+@@ -2584,4 +2637,5 @@
+ 		});
+ 	}
++	}
+ 
+ 	public var strumsBlocked:Array<Bool> = [];
+@@ -2712,4 +2766,26 @@
+ 	}
+ 
++	private function onButtonPress(button:TouchButton):Void
++	{
++		if (button.IDs.filter(id -> id.toString().startsWith("EXTRA")).length > 0)
++			return;
++
++		var buttonCode:Int = (button.IDs[0].toString().startsWith('NOTE')) ? button.IDs[0] : button.IDs[1];
++		callOnScripts('onButtonPressPre', [buttonCode]);
++		if (button.justPressed) keyPressed(buttonCode);
++		callOnScripts('onButtonPress', [buttonCode]);
++	}
++
++	private function onButtonRelease(button:TouchButton):Void
++	{
++		if (button.IDs.filter(id -> id.toString().startsWith("EXTRA")).length > 0)
++			return;
++
++		var buttonCode:Int = (button.IDs[0].toString().startsWith('NOTE')) ? button.IDs[0] : button.IDs[1];
++		callOnScripts('onButtonReleasePre', [buttonCode]);
++		if(buttonCode > -1) keyReleased(buttonCode);
++		callOnScripts('onButtonRelease', [buttonCode]);
++	}
++
+ 	// Hold notes
+ 	private function keysCheck():Void
+@@ -2722,9 +2798,9 @@
+ 		{
+ 			holdArray.push(controls.pressed(key));
+-			if(controls.controllerMode)
+-			{
++			/*if(controls.controllerMode)
++			{*/
+ 				pressArray.push(controls.justPressed(key));
+ 				releaseArray.push(controls.justReleased(key));
+-			}
++			//}
+ 		}
+ 
+@@ -2996,5 +3072,5 @@
+ 
+ 	public function invalidateNote(note:Note):Void {
+-		note.kill();
++		if(!ClientPrefs.data.lowQuality || !ClientPrefs.data.popUpRating || !cpuControlled) note.kill();
+ 		notes.remove(note, true);
+ 		note.destroy();
+@@ -3544,4 +3620,115 @@
+ 	}
+ 	#end
++
++	#if mobile
++	public function makeLuaTouchPad(DPadMode:String, ActionMode:String) {
++		if(members.contains(luaTouchPad)) return;
++
++		if(!variables.exists("luaTouchPad"))
++			variables.set("luaTouchPad", luaTouchPad);
++
++		luaTouchPad = new TouchPad(DPadMode, ActionMode, NONE);
++		luaTouchPad.alpha = ClientPrefs.data.controlsAlpha;
++	}
++	#end
++
++	#if mobile
++	public function addLuaTouchPad() {
++		if(luaTouchPad == null || members.contains(luaTouchPad)) return;
++
++		var target = LuaUtils.getTargetInstance();
++		target.insert(target.members.length + 1, luaTouchPad);
++	}
++	#end
++
++	#if mobile
++	public function addLuaTouchPadCamera() {
++		if(luaTouchPad != null)
++			luaTouchPad.cameras = [luaTpadCam];
++	}
++	#end
++
++	#if mobile
++	public function removeLuaTouchPad() {
++		if (luaTouchPad != null) {
++			luaTouchPad.kill();
++			luaTouchPad.destroy();
++			remove(luaTouchPad);
++			luaTouchPad = null;
++		}
++	}
++	#end
++
++	#if mobile
++	public function luaTouchPadPressed(button:Dynamic):Bool {
++		if(luaTouchPad != null) {
++			if(Std.isOfType(button, String))
++				return luaTouchPad.buttonPressed(MobileInputID.fromString(button));
++			else if(Std.isOfType(button, Array)){
++				var FUCK:Array<String> = button; // haxe said "You Can't Iterate On A Dyanmic Value Please Specificy Iterator or Iterable *insert nerd emoji*" so that's the only i foud to fix
++				var idArray:Array<MobileInputID> = [];
++				for(strId in FUCK)
++					idArray.push(MobileInputID.fromString(strId));
++				return luaTouchPad.anyPressed(idArray);
++			} else
++				return false;
++		}
++		return false;
++	}
++	#end
++
++	#if mobile
+
+##### source/states/menus/StoryMenuState.hx
+--- vanilla
++++ android
+@@ -176,4 +176,8 @@
+ 		changeDifficulty();
+ 
++		#if mobile
++		addTouchPad("LEFT_FULL", "A_B_X_Y");
++		#end
++
+ 		super.create();
+ 	}
+@@ -183,4 +187,9 @@
+ 		changeWeek();
+ 		super.closeSubState();
++
++		#if mobile
++		removeTouchPad();
++		addTouchPad("LEFT_FULL", "A_B_X_Y");
++		#end
+ 	}
+ 
+@@ -235,4 +244,23 @@
+ 				changeDifficulty();
+ 
++			#if mobile
++			if(FlxG.keys.justPressed.CONTROL || touchPad.buttonX.justPressed)
++			{
++				persistentUpdate = false;
++				openSubState(new GameplayChangersSubstate());
++				removeTouchPad();
++			}
++			else if(controls.RESET || touchPad.buttonY.justPressed)
++			{
++				persistentUpdate = false;
++				openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
++				removeTouchPad();
++				//FlxG.sound.play(Paths.sound('scrollMenu'));
++			}
++			else if (controls.ACCEPT)
++			{
++				selectWeek();
++			}
++			#else
+ 			if(FlxG.keys.justPressed.CONTROL)
+ 			{
+@@ -250,4 +278,5 @@
+ 				selectWeek();
+ 			}
++			#end
+ 		}
+ 
+
+##### source/states/menus/TitleState.hx
+--- vanilla
++++ android
+@@ -93,5 +93,5 @@
+ 		if(ClientPrefs.data.checkForUpdates && !closedState) {
+ 			trace('checking for update');
+-			var http = new haxe.Http("https://raw.githubusercontent.com/ShadowMario/FNF-PsychEngine/main/gitVersion.txt");
++			var http = new haxe.Http("https://raw.githubusercontent.com/AliAlafandy/FNF-PsychEngine-0.7.3-Template/main/gitVersion.txt");
+ 
+ 			http.onData = function (data:String)
+@@ -144,4 +144,5 @@
+ 			persistentUpdate = true;
+ 			persistentDraw = true;
++			MobileData.init();
+ 		}
+ 
+@@ -158,4 +159,5 @@
+ 		#else
+ 		if(FlxG.save.data.flashing == null && !FlashingState.leftState) {
++			controls.isInSubstate = false; //idfk what's wrong
+ 			FlxTransitionableState.skipNextTransIn = true;
+ 			FlxTransitionableState.skipNextTransOut = true;
+@@ -355,5 +357,5 @@
+ 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
+ 
+-		#if mobile
++		#if FLX_TOUCH
+ 		for (touch in FlxG.touches.list)
+ 		{

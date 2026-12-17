@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Balloon_assets.png" width="3710" height="4613">
+  <SubTexture name="idle00010.png" x="0" y="0" width="328" height="616" frameX="-104" frameY="-104" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00011.png" x="0" y="616" width="348" height="616" frameX="-104" frameY="-104" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0009.png" x="0" y="1232" width="328" height="613" frameX="-104" frameY="-107" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00015.png" x="328" y="0" width="296" height="608" frameX="-104" frameY="-112" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00016.png" x="328" y="1232" width="295" height="608" frameX="-104" frameY="-112" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00013.png" x="625" y="0" width="353" height="599" frameX="-104" frameY="-121" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00014.png" x="348" y="608" width="340" height="598" frameX="-104" frameY="-122" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0007.png" x="978" y="0" width="284" height="598" frameX="-104" frameY="-122" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0008.png" x="624" y="1206" width="284" height="598" frameX="-104" frameY="-122" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0001.png" x="978" y="598" width="222" height="597" frameX="-96" frameY="-124" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0002.png" x="1262" y="0" width="222" height="597" frameX="-96" frameY="-124" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0003.png" x="1200" y="598" width="220" height="591" frameX="-81" frameY="-130" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0005.png" x="689" y="599" width="220" height="586" frameX="-82" frameY="-134" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle00012.png" x="0" y="616" width="348" height="616" frameX="-104" frameY="-104" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0004.png" x="1200" y="598" width="220" height="591" frameX="-81" frameY="-130" frameWidth="543" frameHeight="736" />
+  <SubTexture name="idle0006.png" x="689" y="599" width="220" height="586" frameX="-82" frameY="-134" frameWidth="543" frameHeight="736" />
+</TextureAtlas>

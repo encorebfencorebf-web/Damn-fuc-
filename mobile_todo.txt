@@ -1,0 +1,1247 @@
+##### source/Main.hx (sekitar baris 116)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#else
+		if (game.zoom == -1.0)
+			game.zoom = 1.0;
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		
+
+##### source/Main.hx (sekitar baris 118)
+--- CARI kode ini (versi vanilla) ---
+		addChild(new FlxGame(game.width, game.height, game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		addChild(new FlxGame(game.width, game.height, #if COPYSTATE_ALLOWED !CopyState.checkExistingFiles() ? CopyState : #end game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate, game.skipSplash, game.startFullscreen));
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		Controls.instance = new Controls();
+
+		var game:FlxGame = new FlxGame(gameWidth, gameHeight, Init, #if (flixel < "5.0.0") zoom, #end framerate, framerate, skipSplash, startFullscreen);
+		@:privateAccess game._customSoundTray = gameObjects.ui.Soundtray;
+		addChild(game);
+
+##### source/Main.hx (sekitar baris 186)
+--- CARI kode ini (versi vanilla) ---
+	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
+	// very cool person for real they don't get enough credit for their work
+	#if CRASH_HANDLER
+	function onCrash(e:UncaughtErrorEvent):Void
+	{
+		var errMsg:String = "";
+		var path:String;
+		var callStack:Array<StackItem> = CallStack.exceptionStack(true);
+		var dateNow:String = Date.now().toString();
+
+		dateNow = dateNow.replace(" ", "_");
+		dateNow = dateNow.replace(":", "'");
+
+		path = "./crash/" + "PsychEngine_" + dateNow + ".txt";
+
+		for (stackItem in callStack)
+		{
+			switch (stackItem)
+			{
+				case FilePos(s, file, line, column):
+					errMsg += file + " (line " + line + ")\n";
+				default:
+					Sys.println(stackItem);
+			}
+		}
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	function toggleFullScreen(event:KeyboardEvent){
+		if(Controls.instance.justReleased('fullscreen'))
+			FlxG.fullscreen = !FlxG.fullscreen;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
+	// very cool person for real they don't get enough credit for their work
+	#if CRASH_HANDLER
+	function onCrash(e:UncaughtErrorEvent):Void
+	{
+		var errMsg:String = "";
+		var path:String;
+		var callStack:Array<StackItem> = CallStack.exceptionStack(true);
+		var dateNow:String = Date.now().toString();
+
+		dateNow = dateNow.replace(" ", "_");
+		dateNow = dateNow.replace(":", "'");
+
+		path = "./crash/" + "FunkinAVI_" + dateNow + ".txt";
+
+		for (stackItem in callStack)
+		{
+			switch (stackItem)
+			{
+				case FilePos(s, file, line, column):
+
+##### source/backend/data/ClientPrefs.hx (sekitar baris 132)
+--- CARI kode ini (versi vanilla) ---
+		'debug_2'		=> [EIGHT]
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		'debug_2'		=> [EIGHT],
+		
+		'fullscreen'	=> [F11]
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		'debug_2'		=> [EIGHT],
+		//New debug key so you can change it
+		'debug_3'		=> [NINE]
+
+##### source/backend/discord/Discord.hx (sekitar baris 138)
+--- CARI kode ini (versi vanilla) ---
+	#if MODS_ALLOWED
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	#if (MODS_ALLOWED && DISCORD_ALLOWED)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/backend/Mods.hx (sekitar baris 7)
+--- CARI kode ini (versi vanilla) ---
+			for (folder in FileSystem.readDirectory(modsFolder))
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			for (folder in Paths.readDirectory(modsFolder))
+--- CARI kode ini (versi vanilla) ---
+	
+--- GANTI / TAMBAH menjadi (versi Android) ---
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/backend/Paths.hx (sekitar baris 21)
+--- CARI kode ini (versi vanilla) ---
+
+--- GANTI / TAMBAH menjadi (versi Android) ---
+--- CARI kode ini (versi vanilla) ---
+
+--- GANTI / TAMBAH menjadi (versi Android) ---
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+@:access(openfl.display.BitmapData)
+
+##### source/backend/Paths.hx (sekitar baris 192)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		if(library == "mobile")
+			return getSharedPath('mobile/$file');
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		
+		cacheMisses++;
+		var resolvedPath:String;
+
+##### source/backend/Paths.hx (sekitar baris 552)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if (linux || ios)
+				else if (FileSystem.exists(findFile('$mod/$key')))
+					return true;
+			#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (graphic != null && graphic.bitmap != null && graphic.bitmap.__texture != null)
+			graphic.bitmap.__texture.dispose();
+		FlxG.bitmap.remove(graphic);
+	}
+
+##### source/backend/Paths.hx (sekitar baris 659)
+--- CARI kode ini (versi vanilla) ---
+		return 'mods/' + key;
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		return  #if mobile Sys.getCwd() + #end 'mods/' + key;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	// Enhanced cache statistics functions - now includes video cache stats
+	public static function getCacheEfficiency():Float {
+		var total = cacheHits + cacheMisses;
+		return total > 0 ? (cacheHits / total) * 100 : 0;
+
+##### source/backend/Paths.hx (sekitar baris 685)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if (linux || ios)
+			else
+				{
+					var newPath:String = findFile(key);
+					if (newPath != null)
+						return newPath;
+				}
+			#end
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if (linux || ios)
+			else
+			{
+				var newPath:String = findFile(key);
+				if (newPath != null)
+					return newPath;
+			}
+			#end
+--- CARI kode ini (versi vanilla) ---
+		return 'mods/' + key;
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		return #if mobile Sys.getCwd() + #end 'mods/' + key;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/backend/data/WeekData.hx (sekitar baris 99)
+--- CARI kode ini (versi vanilla) ---
+				for (file in FileSystem.readDirectory(directory))
+--- GANTI / TAMBAH menjadi (versi Android) ---
+				for (file in Paths.readDirectory(directory))
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/gameObjects/ui/MusicPlayer.hx (sekitar baris 303)
+--- CARI kode ini (versi vanilla) ---
+			instance.bottomText.text = "Press SPACE to Pause / Press ESCAPE to Exit / Press R to Reset the Song";
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			if (instance.controls.mobileC)
+				instance.bottomText.text = "Press X to Pause / Press B to Exit / Press C to Reset the Song";
+			else
+				instance.bottomText.text = "Press SPACE to Pause / Press ESCAPE to Exit / Press R to Reset the Song";
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/options/BaseOptionsMenu.hx (sekitar baris 232)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+						var funnyText:String;
+
+						if (controls.mobileC) {
+							funnyText = "Hold B to Cancel\nHold C to Delete";
+						} else {
+							funnyText = "Hold ESC to Cancel\nHold Backspace to Delete";
+						}
+--- CARI kode ini (versi vanilla) ---
+						bindingText2 = new Alphabet(FlxG.width / 2, 340, "Hold ESC to Cancel\nHold Backspace to Delete", true);
+--- GANTI / TAMBAH menjadi (versi Android) ---
+						bindingText2 = new Alphabet(FlxG.width / 2, 340, funnyText, true);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			} else {
+				if(controls.UI_UP || controls.UI_DOWN) {
+					var pressed = (controls.UI_UP_P || controls.UI_DOWN_P);
+					if(holdTime > 0.5 || pressed) {
+						if(pressed) {
+
+##### source/states/options/BaseOptionsMenu.hx (sekitar baris 349)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if mobile
+		if(touchPad.buttonB.pressed || FlxG.keys.pressed.ESCAPE || FlxG.gamepads.anyPressed(B))
+		{
+			holdingEsc += elapsed;
+			if(holdingEsc > 0.5)
+			{
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				closeBinding();
+			}
+		}
+		else if (touchPad.buttonC.pressed || FlxG.keys.pressed.BACKSPACE || FlxG.gamepads.anyPressed(BACK))
+		{
+			holdingEsc += elapsed;
+			if(holdingEsc > 0.5)
+			{
+				if (!controls.controllerMode) curOption.keys.keyboard = NONE;
+				else curOption.keys.gamepad = NONE;
+				updateBind(!controls.controllerMode ? InputFormatter.getKeyName(NONE) : InputFormatter.getGamepadName(NONE));
+				FlxG.sound.play(Paths.sound('cancelMenu'));
+				closeBinding();
+			}
+		}
+		else
+		{
+			holdingEsc = 0;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (boyfriend != null && boyfriend.visible)
+
+##### source/states/options/BaseOptionsMenu.hx (sekitar baris 372)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/options/ControlsSubState.hx (sekitar baris 46)
+--- CARI kode ini (versi vanilla) ---
+		[false, 'Key 2', 'debug_2', 'Debug Key #2']
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		[false, 'Key 2', 'debug_2', 'Debug Key #2'],
+		[false, 'WINDOW'],
+		[false, 'Fullscreen', 'fullscreen', 'Fullscreen Toggel']
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		[false, 'Key 2', 'debug_2', 'Debug Key #2'],
+		[false, 'Key 3', 'debug_3', 'Debug Key #3']
+
+##### source/states/options/ControlsSubState.hx (sekitar baris 60)
+--- CARI kode ini (versi vanilla) ---
+	var gamepadColor:FlxColor = 0xfffd7194;
+	var keyboardColor:FlxColor = 0xff7192fd;
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	var gamepadColor:FlxColor = 0xFFFD7194;
+	var keyboardColor:FlxColor = 0xFF7192FD;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/options/ControlsSubState.hx (sekitar baris 297)
+--- CARI kode ini (versi vanilla) ---
+					
+					bindingText2 = new Alphabet(FlxG.width / 2, 340, "Hold ESC to Cancel\nHold Backspace to Delete", true);
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+					var funnyText:String;
+
+					if (controls.mobileC) {
+						funnyText = "Hold B to Cancel\nHold C to Delete";
+					} else {
+						funnyText = "Hold ESC to Cancel\nHold Backspace to Delete";
+					}
+
+					bindingText2 = new Alphabet(FlxG.width / 2, 340, funnyText, true);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+					
+					bindingText2 = new FlxTextAlphabet(FlxG.width / 2, 340, 0, "Hold ESC to Cancel\nHold Backspace to Delete", 80);
+					bindingText2.setFormat(Paths.font("NewWaltDisneyFontRegular-BPen.ttf"), 80, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+					bindingText2.screenCenter(X);
+
+##### source/states/options/GraphicsSettingsSubState.hx (sekitar baris 34)
+--- CARI kode ini (versi vanilla) ---
+			"If unchecked, disables shaders.\nIt's used for some visual effects, and also CPU intensive for weaker PCs.", //Description
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			"If unchecked, disables shaders.\nIt's used for some visual effects, and also CPU intensive for weaker " + Main.platform + ".", //Description
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			'If unchecked, disables shaders.\nIt\'s used for some visual effects, ^^and also CPU intensive for weaker PCs.^^', //Description
+			'shaders', //Save data variable name
+			'bool', //Variable type
+			true); //Default value
+
+##### source/states/options/GraphicsSettingsSubState.hx (sekitar baris 41)
+--- CARI kode ini (versi vanilla) ---
+			"If checked, allows the GPU to be used for caching textures, decreasing RAM usage.\nDon't turn this on if you have a shitty Graphics Card.", //Description
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			"If checked, allows the GPU to be used for caching textures, decreasing RAM usage.", //Description
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			"If checked, allows the GPU to be used for caching textures, decreasing RAM usage.\n^^Don't turn this on if you have a shitty Graphics Card.^^", //Description
+
+##### source/states/options/NoteOffsetState.hx (sekitar baris 164)
+--- CARI kode ini (versi vanilla) ---
+	var startMousePos:FlxPoint = new FlxPoint();
+	var startComboOffset:FlxPoint = new FlxPoint();
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	var startMousePos:FlxPoint = FlxPoint.get();
+	var startComboOffset:FlxPoint = FlxPoint.get();
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	var startMousePos:FlxPoint = new FlxPoint();
+
+##### source/states/options/NoteOffsetState.hx (sekitar baris 181)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if mobile
+			if(controls.RESET || touchPad.buttonC.justPressed)
+			{
+				for (i in 0...ClientPrefs.data.comboOffset.length)
+				{
+					ClientPrefs.data.comboOffset[i] = 0;
+				}
+				repositionCombo();
+			}
+			#else
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			barPercent = Math.max(delayMin, Math.min(ClientPrefs.data.noteOffset + 1, delayMax));
+			updateNoteDelay();
+
+##### source/states/options/NoteOffsetState.hx (sekitar baris 194)
+--- CARI kode ini (versi vanilla) ---
+			if(controls.RESET)
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			if(controls.RESET || touchPad.buttonC.justPressed)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if(holdTime > 0.5)
+		{
+			barPercent += 100 * addNum * elapsed * mult;
+			barPercent = Math.max(delayMin, Math.min(barPercent, delayMax));
+			updateNoteDelay();
+
+##### source/states/options/NoteOffsetState.hx (sekitar baris 273)
+--- CARI kode ini (versi vanilla) ---
+		if(!controls.controllerMode)
+			str2 = '(Press Accept to Switch)';
+		else
+			str2 = '(Press Start to Switch)';
+--- GANTI / TAMBAH menjadi (versi Android) ---
+                if (controls.mobileC) {
+					str2 = '(Press A to Switch)';
+                } else {
+					if(!controls.controllerMode)
+						str2 = '(Press Accept to Switch)';
+					else
+						str2 = '(Press Start to Switch)';
+                }
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		offsetTxt.text = 'Current offset: ' + Math.floor(barPercent) + ' ms';
+
+##### source/states/options/NotesSubState.hx (sekitar baris 226)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			ClientPrefs.saveSettings();
+                        controls.isInSubstate = false;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			FlxG.sound.play(Paths.sound('funkinAVI/menu/selectSfx'));
+
+##### source/states/options/OptionsState.hx (sekitar baris 16)
+--- CARI kode ini (versi vanilla) ---
+	var options:Array<String> = ['Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	var options:Array<String> = [
+		'Note Colors',
+		'Controls',
+		'Adjust Delay and Combo',
+		'Graphics',
+		'Visuals and UI',
+		'Gameplay',
+
+		#if mobile
+		'Mobile Options'
+		#end
+	];
+	
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	var options:Array<String> = [
+		'Note Colors', 
+		'Preferences',
+		'Graphics',
+		'Gameplay',
+		'Controls',
+		'Note Offsets'
+	];
+
+
+##### source/states/options/OptionsState.hx (sekitar baris 27)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	var tipText:FlxText;
+	#if (target.threaded) var mutex:Mutex = new Mutex(); #end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	var dogshitPath:String = 'Funkin_avi/options';
+
+##### source/states/options/OptionsState.hx (sekitar baris 29)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		persistentUpdate = false;
+		
+		if (label != "Adjust Delay and Combo") removeTouchPad();
+		
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	function openSelectedSubstate(label:String)
+	{
+		switch (label)
+		{
+
+##### source/states/options/OptionsState.hx (sekitar baris 42)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			
+			#if mobile
+			case 'Mobile Options':
+				openSubState(new mobile.options.MobileOptionsSubState());
+			#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+				openSubState(new GameplaySettingsSubState());
+			case 'Note Offsets':
+				MusicBeatState.switchState(new NoteOffsetState());
+
+##### source/states/options/OptionsState.hx (sekitar baris 75)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		if (controls.mobileC)
+		{
+			tipText = new FlxText(150, FlxG.height - 24, 0, 'Press ' + #if mobile 'C' #else 'CTRL or C' #end + ' to Go Mobile Controls Menu', 16);
+			tipText.setFormat("VCR OSD Mono", 17, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			tipText.borderSize = 1.25;
+			tipText.scrollFactor.set();
+			tipText.antialiasing = ClientPrefs.data.antialiasing;
+			add(tipText);
+		}
+
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		art = new FlxSprite().loadGraphic(Paths.image('$dogshitPath/art_${options[curSelected].toLowerCase()}'));
+		art.scale.set(.7, .7);
+		art.updateHitbox();
+		art.screenCenter();
+		art.y += 100;
+		art.antialiasing = ClientPrefs.data.antialiasing;
+		add(art);
+
+##### source/states/options/OptionsState.hx (sekitar baris 146)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		ClientPrefs.saveSettings();
+		ClientPrefs.loadPrefs();
+		controls.isInSubstate = false;
+
+		#if mobile
+		removeTouchPad();
+		addTouchPad("UP_DOWN", "A_B_C");
+		#end
+		
+		persistentUpdate = true;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		ClientPrefs.saveSettings();
+
+##### source/states/options/OptionsState.hx (sekitar baris 153)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		if (!exiting) {
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (controls.UI_LEFT_P)
+		{
+
+##### source/states/options/OptionsState.hx (sekitar baris 162)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if mobile
+		if (touchPad.buttonC.justPressed || FlxG.keys.justPressed.CONTROL && controls.mobileC)
+		{
+			persistentUpdate = false;
+			openSubState(new MobileControlSelectSubState());
+		}
+		#end
+
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+            		exiting = true;
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (FlxG.mouse.justPressed)
+		{
+			if (FlxG.mouse.overlaps(art))
+			{
+				openSelectedSubstate(options[curSelected]);
+			}
+		}
+
+		if (controls.BACK)
+		{
+			FlxG.sound.play(Paths.sound('funkinAVI/menu/selectSfx'));
+
+##### source/states/options/VisualsUISubState.hx (sekitar baris 112)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+		#if sys
+		var option:Option = new Option('VSync',
+			'If checked, Enables VSync fixing any screen tearing at the cost of capping the FPS to screen refresh rate.\n(Must restart the game to have an effect)',
+			'vsync',
+			'bool');
+		option.onChange = onChangeVSync;
+		addOption(option);
+--- CARI kode ini (versi vanilla) ---
+			['None', 'Breakfast', 'Tea Time']);
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			pauseMusics);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+		var option:Option = new Option('Show Debug Info',
+			'If checked, adds additional information to the framerate counter (memory and mod version).',
+			'debugInfo',
+			'bool',
+			false);
+
+##### source/psychlua/HScript.hx (sekitar baris 269)
+--- CARI kode ini (versi vanilla) ---
+		if(PlayState.instance == FlxG.state)
+--- GANTI / TAMBAH menjadi (versi Android) ---
+                if(PlayState.instance == FlxG.state)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	}
+
+##### source/psychlua/HScript.hx (sekitar baris 271)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+        #if LUA_ALLOWED
+		#if mobile
+		set("addTouchPad", (DPadMode:String, ActionMode:String) -> {
+			PlayState.instance.makeLuaTouchPad(DPadMode, ActionMode);
+			PlayState.instance.addLuaTouchPad();
+		  });
+		#end
+
+		#if mobile
+		set("removeTouchPad", () -> {
+			PlayState.instance.removeLuaTouchPad();
+		});
+		#end
+
+		#if mobile
+		set("addTouchPadCamera", () -> {
+			if(PlayState.instance.luaTouchPad == null){
+				FunkinLua.luaTrace('addTouchPadCamera: TPAD does not exist.');
+				return;
+			}
+			PlayState.instance.addLuaTouchPadCamera();
+		});
+		#end
+
+		#if mobile
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	public function initMod(mod:modcharting.Modifier)
+	{
+		call("initMod", [mod]);
+
+##### source/psychlua/LuaUtils.hx (sekitar baris 120)
+--- CARI kode ini (versi vanilla) ---
+					#if windows
+					lime.app.Application.current.window.alert(errorMsg, errorTitle);
+					#end
+					trace('$errorTitle - $errorMsg');
+--- GANTI / TAMBAH menjadi (versi Android) ---
+					CoolUtil.showPopUp(errorMsg, errorTitle);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/menus/CreditsState.hx (sekitar baris 59)
+--- CARI kode ini (versi vanilla) ---
+		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if mobile
+		var defaultListMobile:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
+			['Template Team'],
+			['Ali Alafandy', 'alafandy', 'Templator of Psych Engine', 'https://youtube.com/@alialafandy', '000080'],
+			[''],
+			['Mobile Porting Team'],
+			['mcagabe19', 'lily', 'Head Porter of Psych Engine Mobile', 'https://www.youtube.com/@mcagabe19', 'FFE7C0'],
+			['Karim Akra', 'karim', 'Assistant Porter/Helper #1 of Psych Engine Mobile', 'https://youtube.com/@Karim0690', 'FFB4F0'],
+			['Moxie', 'moxie', 'Helper #2 of Psych Engine Mobile', 'https://twitter.com/moxie_specalist', 'F592C4'],
+			[''],
+--- CARI kode ini (versi vanilla) ---
+			['Shadow Mario',		'shadowmario',		'Main Programmer and Head of Psych Engine',					 'https://ko-fi.com/shadowmario',		'444444'],
+			['Riveren',				'riveren',			'Main Artist/Animator of Psych Engine',						 'https://twitter.com/riverennn',		'14967B'],
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			['Shadow Mario', 'shadowmario', 'Main Programmer and Head of Psych Engine', 'https://ko-fi.com/shadowmario', '444444'],
+			['Riveren', 'riveren', 'Main Artist/Animator of Psych Engine', 'https://twitter.com/riverennn', '14967B'],
+--- CARI kode ini (versi vanilla) ---
+			['bb-panzu',			'bb',				'Ex-Programmer of Psych Engine',							 'https://twitter.com/bbsub3',			'3E813A'],
+			['shubs',				'',					'Ex-Programmer of Psych Engine\nI don\'t support them.',	 '',									'A1A1A1'],
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			['bb-panzu', 'bb', 'Ex-Programmer of Psych Engine', 'https://twitter.com/bbsub3', '3E813A'],
+			['shubs', '', 'Ex-Programmer of Psych Engine\nI don\'t support them.', '', 'A1A1A1'],
+--- CARI kode ini (versi vanilla) ---
+			['CrowPlexus',			'crowplexus',		'Input System v3, Major Help and Other PRs',				 'https://twitter.com/crowplexus',		'A1A1A1'],
+			['Keoiki',				'keoiki',			'Note Splash Animations and Latin Alphabet',				 'https://twitter.com/Keoiki_',			'D2D2D2'],
+			['SqirraRNG',			'sqirra',			'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari',		'E1843A'],
+			['EliteMasterEric',		'mastereric',		'Runtime Shaders support',									 'https://twitter.com/EliteMasterEric',	'FFBD40'],
+			['PolybiusProxy',		'proxy',			'.MP4 Video Loader Library (hxCodec)',						 'https://twitter.com/polybiusproxy',	'DCD294'],
+			['Tahir',				'tahir',			'Implementing & Maintaining SScript and Other PRs',			 'https://twitter.com/tahirk618',		'A04397'],
+			['iFlicky',				'flicky',			'Composer of Psync and Tea Time\nMade the Dialogue Sounds',	 'https://twitter.com/flicky_i',		'9E29CF'],
+			['KadeDev',				'kade',				'Fixed some issues on Chart Editor and Other PRs',			 'https://twitter.com/kade0912',		'64A250'],
+			['superpowers04',		'superpowers04',	'LUA JIT Fork',												 'https://twitter.com/superpowers04',	'B957ED'],
+			['CheemsAndFriends',	'face',	'Creator of FlxAnimate\n(Icon will be added later, merry christmas!)',	 'https://twitter.com/CheemsnFriendos',	'A1A1A1'],
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			['CrowPlexus', 'crowplexus', 'Input System v3, Major Help and Other PRs', 'https://twitter.com/crowplexus', 'A1A1A1'],
+			['Keoiki', 'keoiki', 'Note Splash Animations and Latin Alphabet', 'https://twitter.com/Keoiki_', 'D2D2D2'],
+			['SqirraRNG', 'sqirra', 'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari', 'E1843A'],
+			['EliteMasterEric', 'mastereric', 'Runtime Shaders support', 'https://twitter.com/EliteMasterEric', 'FFBD40'],
+			['PolybiusProxy', 'proxy', '.MP4 Video Loader Library (hxCodec)', 'https://twitter.com/polybiusproxy', 'DCD294'],
+			['Tahir', 'tahir', 'Implementing & Maintaining SScript and Other PRs', 'https://twitter.com/tahirk618', 'A04397'],
+			['iFlicky', 'flicky', 'Composer of Psync and Tea Time\nMade the Dialogue Sounds', 'https://twitter.com/flicky_i', '9E29CF'],
+			['KadeDev', 'kade', 'Fixed some issues on Chart Editor and Other PRs', 'https://twitter.com/kade0912', '64A250'],
+			['superpowers04', 'superpowers04', 'LUA JIT Fork', 'https://twitter.com/superpowers04', 'B957ED'],
+			['CheemsAndFriends', 'face', 'Creator of FlxAnimate\n(Icon will be added later)', 'https://twitter.com/CheemsnFriendos', 'A1A1A1'],
+--- CARI kode ini (versi vanilla) ---
+			['ninjamuffin99',		'ninjamuffin99',	"Programmer of Friday Night Funkin'",						 'https://twitter.com/ninja_muffin99',	'CF2D2D'],
+			['PhantomArcade',		'phantomarcade',	"Animator of Friday Night Funkin'",							 'https://twitter.com/PhantomArcade3K',	'FADC45'],
+			['evilsk8r',			'evilsk8r',			"Artist of Friday Night Funkin'",							 'https://twitter.com/evilsk8r',		'5ABD4B'],
+			['kawaisprite',			'kawaisprite',		"Composer of Friday Night Funkin'",							 'https://twitter.com/kawaisprite',		'378FC7']
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			['ninjamuffin99', 'ninjamuffin99', "Programmer of Friday Night Funkin'", 'https://twitter.com/ninja_muffin99', 'CF2D2D'],
+			['PhantomArcade', 'phantomarcade', "Animator of Friday Night Funkin'", 'https://twitter.com/PhantomArcade3K', 'FADC45'],
+			['evilsk8r', 'evilsk8r', "Artist of Friday Night Funkin'", 'https://twitter.com/evilsk8r', '5ABD4B'],
+			['kawaisprite', 'kawaisprite', "Composer of Friday Night Funkin'", 'https://twitter.com/kawaisprite', '378FC7']
+--- CARI kode ini (versi vanilla) ---
+		
+		for(i in defaultList) {
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#else
+		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
+			['Template Team'],
+			['Ali Alafandy', 'alafandy', 'Templator of Psych Engine', 'https://youtube.com/@alialafandy', '000080'],
+			[''],
+			['Psych Engine Team'],
+			['Shadow Mario', 'shadowmario', 'Main Programmer and Head of Psych Engine', 'https://ko-fi.com/shadowmario', '444444'],
+			['Riveren', 'riveren', 'Main Artist/Animator of Psych Engine', 'https://twitter.com/riverennn', '14967B'],
+			[''],
+			['Former Engine Members'],
+			['bb-panzu', 'bb', 'Ex-Programmer of Psych Engine', 'https://twitter.com/bbsub3', '3E813A'],
+			['shubs', '', 'Ex-Programmer of Psych Engine\nI don\'t support them.', '', 'A1A1A1'],
+			[''],
+			['Engine Contributors'],
+			['CrowPlexus', 'crowplexus', 'Input System v3, Major Help and Other PRs', 'https://twitter.com/crowplexus', 'A1A1A1'],
+			['Keoiki', 'keoiki', 'Note Splash Animations and Latin Alphabet', 'https://twitter.com/Keoiki_', 'D2D2D2'],
+			['SqirraRNG', 'sqirra', 'Crash Handler and Base code for\nChart Editor\'s Waveform', 'https://twitter.com/gedehari', 'E1843A'],
+			['EliteMasterEric', 'mastereric', 'Runtime Shaders support', 'https://twitter.com/EliteMasterEric', 'FFBD40'],
+			['PolybiusProxy', 'proxy', '.MP4 Video Loader Library (hxCodec)', 'https://twitter.com/polybiusproxy', 'DCD294'],
+			['Tahir', 'tahir', 'Implementing & Maintaining SScript and Other PRs', 'https://twitter.com/tahirk618', 'A04397'],
+			['iFlicky', 'flicky', 'Composer of Psync and Tea Time\nMade the Dialogue Sounds', 'https://twitter.com/flicky_i', '9E29CF'],
+			['KadeDev', 'kade', 'Fixed some issues on Chart Editor and Other PRs', 'https://twitter.com/kade0912', '64A250'],
+			['superpowers04', 'superpowers04', 'LUA JIT Fork', 'https://twitter.com/superpowers04', 'B957ED'],
+			['CheemsAndFriends', 'face', 'Creator of FlxAnimate\n(Icon will be added later)', 'https://twitter.com/CheemsnFriendos', 'A1A1A1'],
+			[''],
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#else
+		for(i in defaultList)
+		{
+			creditsStuff.push(i);
+		}
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		FlxG.cameras.reset(fuckingCameraSoTheMenuDoesntFuckUpOrWhateverCauseFlixelIsEVIL);
+		FlxG.cameras.setDefaultDrawTarget(fuckingCameraSoTheMenuDoesntFuckUpOrWhateverCauseFlixelIsEVIL, true);
+
+		openfl.Lib.application.window.title = "Funkin.avi - Credits";
+
+		path = 'Funkin_avi/credits';
+		
+		DiscordClient.changePresence('Credits', 'Look at all these cool people!', 'icon', 'book');
+
+##### source/states/FlashingState.hx (sekitar baris 13)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	#if mobile
+	var warnTextMobile:FlxText;
+	#else
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+	#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/FlashingState.hx (sekitar baris 17)
+--- CARI kode ini (versi vanilla) ---
+		warnText = new FlxText(0, 0, FlxG.width,
+			"Hey, watch out!\n
+			This Mod contains some flashing lights!\n
+			Press ENTER to disable them now or go to Options Menu.\n
+			Press ESCAPE to ignore this message.\n
+			You've been warned!",
+			32);
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if mobile
+		var guhMobile:String = "Hey, watch out!\n
+		This Mod contains some flashing lights!\n
+		Press A to disable them now or go to Options Menu.\n
+		Press B to ignore this message.\n
+		You've been warned!";
+		#else
+		var guh:String = "Hey, watch out!\n
+		This Mod contains some flashing lights!\n
+		Press ENTER to disable them now or go to Options Menu.\n
+		Press ESCAPE to ignore this message.\n
+		You've been warned!";
+		#end
+		
+		controls.isInSubstate = false; // qhar I hate it
+
+		#if mobile
+		warnTextMobile = new FlxText(0, 0, FlxG.width, guhMobile, 32);
+		warnTextMobile.setFormat("VCR OSD Mono", 32, FlxColor.WHITE, CENTER);
+		warnTextMobile.screenCenter(Y);
+		add(warnTextMobile);
+		#else
+		warnText = new FlxText(0, 0, FlxG.width, guh, 32);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		FlxG.sound.playMusic(Paths.music("aviOST/gameOver/amIReal", "shared"));
+		FlxG.sound.music.pitch = 0.45;
+
+		var fog:FlxBackdrop = new FlxBackdrop(Paths.image("Funkin_avi/warning/warningFog"), X, 0, 0);
+		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image("Funkin_avi/warning/warningBG"));
+		var sign:FlxSprite = new FlxSprite().loadGraphic(Paths.image("Funkin_avi/warning/warningSign"));
+		warnText = new FlxSprite().loadGraphic(Paths.image("Funkin_avi/warning/warningConfirm"));
+		var vignette:FlxSprite = new FlxSprite().loadGraphic(Paths.image("Funkin_avi/warning/warningVignette"));
+
+		fog.velocity.set(100, 0);
+		warnText.visible = false;
+
+		for (i in [fog, bg, sign, warnText, vignette])
+			add(i);
+
+##### source/states/FlashingState.hx (sekitar baris 41)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+					
+					#if mobile
+					FlxFlicker.flicker(warnTextMobile, 1, 0.1, false, true, function(flk:FlxFlicker) {
+						new FlxTimer().start(0.5, function (tmr:FlxTimer) {
+							MusicBeatState.switchState(new TitleState());
+						});
+					});
+					#else
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+					#end
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+					
+					#if mobile
+					FlxTween.tween(warnTextMobile, {alpha: 0}, 1, {
+						onComplete: function (twn:FlxTween) {
+							MusicBeatState.switchState(new TitleState());
+						}
+					});
+					#else
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+					#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+				FlxG.sound.play(Paths.sound('funkinAVI/menu/confirmEpisode'));
+				FlxG.camera.zoom += 0.1;
+				FlxG.camera.fade(FlxColor.BLACK, 1.5);
+				FlxTween.tween(FlxG.camera, {zoom: 1}, 1, {ease: FlxEase.circOut});
+				warnText.visible = true;
+				FlxTween.tween(warnText, {alpha: 0}, 2, {onComplete: function(twn:FlxTween)
+				{
+					MusicBeatState.switchState(new WarningSettings());
+				}});
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 206)
+--- CARI kode ini (versi vanilla) ---
+		var leText:String = "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.";
+--- GANTI / TAMBAH menjadi (versi Android) ---
+        var leText:String;
+
+        if (controls.mobileC) {
+			leText = "Press X to listen to the Song / Press C to open the Gameplay Changers Menu / Press Y to Reset your Score and Accuracy.";
+        } else {
+			leText = "Press SPACE to listen to the Song / Press CTRL to open the Gameplay Changers Menu / Press RESET to Reset your Score and Accuracy.";
+        }
+		
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		var isDontCross:Bool = songs[curSelected].songName == "Don't Cross!";
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 209)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+		#if mobile
+		removeTouchPad();
+		addTouchPad("LEFT_FULL", "A_B_C_X_Y_Z");
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (disc != null && songInstPlaying) 
+			disc.angle += Conductor.crochet / 1000 * 2;
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 492)
+--- CARI kode ini (versi vanilla) ---
+		if(FlxG.keys.justPressed.CONTROL && !player.playingMusic)
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if mobile
+		if((FlxG.keys.justPressed.CONTROL || touchPad.buttonC.justPressed) && !player.playingMusic)
+		{
+			persistentUpdate = false;
+			openSubState(new GameplayChangersSubstate());
+			removeTouchPad();
+		}
+		else if(FlxG.keys.justPressed.SPACE || touchPad.buttonX.justPressed)
+		{
+			if(instPlaying != curSelected && !player.playingMusic)
+			{
+				destroyFreeplayVocals();
+				FlxG.sound.music.volume = 0;
+
+				Mods.currentModDirectory = songs[curSelected].folder;
+				var poop:String = Highscore.formatSong(songs[curSelected].songName.toLowerCase(), curDifficulty);
+				PlayState.SONG = Song.loadFromJson(poop, songs[curSelected].songName.toLowerCase());
+				if (PlayState.SONG.needsVoices)
+				{
+					vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+					FlxG.sound.list.add(vocals);
+					vocals.persist = true;
+					vocals.looped = true;
+				}
+				else if (vocals != null)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (curBeat % 2 == 0 && freeplayMenuList != 2)
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 634)
+--- CARI kode ini (versi vanilla) ---
+		else if(controls.RESET && !player.playingMusic)
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		else if((controls.RESET) && !player.playingMusic)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+		for (i in 0...songs.length)
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 637)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+			var songText:FlxText;
+			var album:FlxSprite;
+			var songTextA:Alphabet;
+			var icon:HealthIcon = new HealthIcon(songs[i].songCharacter);
+
+##### source/states/menus/FreeplayState.hx (sekitar baris 0)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+		#if mobile
+		addTouchPad("LEFT_FULL", "A_B_C_X_Y_Z");
+		#end
+		
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/menus/MainMenuState.hx (sekitar baris 19)
+--- CARI kode ini (versi vanilla) ---
+		#if MODS_ALLOWED 'mods', #end
+		#if ACHIEVEMENTS_ALLOWED 'awards', #end
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		
+		#if MODS_ALLOWED
+		'mods',
+		#end
+		
+		#if ACHIEVEMENTS_ALLOWED
+		'awards',
+		#end
+		
+--- CARI kode ini (versi vanilla) ---
+		#if !switch 'donate', #end
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		
+		#if !switch
+		'donate',
+		#end
+		
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	var optionShit:Array<String> = ['story', 'freeplay', 'settings', 'credits', 'discordIcon', 'changelog', 'reset', 'book'];
+	public static var curSelected:Int = 0;
+	
+	var miniBtnScale:Array<Float> = [1.0, 1.0, 1.0];
+	var birthdayCode:Array<Dynamic> = [
+		[FlxKey.TWO, FlxKey.NUMPADTWO],
+		[FlxKey.ONE, FlxKey.NUMPADONE],
+		[FlxKey.ZERO, FlxKey.NUMPADZERO],
+		[FlxKey.THREE, FlxKey.NUMPADTHREE],
+		[FlxKey.TWO, FlxKey.NUMPADTWO],
+		[FlxKey.TWO, FlxKey.NUMPADTWO]
+	];
+	var theBirthdayCode:Int = 0;
+	var howmuchyoufuckinkeptdoingit:Int = 0;
+	var messenger:MessageBox;
+	var debugKeys:Array<FlxKey>;
+	var windowShit:Array<Any> = [
+		"Anyone up right now?",
+		"Shipy's SNS Mickey & F.AVI Mickey would make love to each other",
+		"We lied about Episode 2's release...",
+
+##### source/states/menus/MainMenuState.hx (sekitar baris 428)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if mobile
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			{
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				if (optionShit[curSelected] == 'donate')
+				{
+					CoolUtil.browserLoad('https://ninja-muffin24.itch.io/funkin');
+				}
+				else
+				{
+					selectedSomethin = true;
+
+					if (ClientPrefs.data.flashing)
+						FlxFlicker.flicker(magenta, 1.1, 0.15, false);
+
+					FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, false, false, function(flick:FlxFlicker)
+					{
+						switch (optionShit[curSelected])
+						{
+							case 'story_mode':
+								MusicBeatState.switchState(new StoryMenuState());
+							case 'freeplay':
+								MusicBeatState.switchState(new FreeplayState());
+
+							#if MODS_ALLOWED
+							case 'mods':
+								MusicBeatState.switchState(new ModsMenuState());
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	override function destroy() {
+		super.destroy();
+
+		FlxG.stage.removeEventListener(MouseEvent.MOUSE_MOVE, onMouseMove);
+	}
+
+	function changeSelection(selection:Int)
+	{
+		if (selection != curSelected)
+			FlxG.sound.play(Paths.sound('funkinAVI/menu/scrollSfx'));
+
+		if (selection < 0)
+			selection = menuItems.length - 1;
+		if (selection >= menuItems.length)
+			selection = 0;
+		curSelected = selection;
+
+		for (i in 0...optionShit.length)
+		{
+			var menuItem:FlxSprite = menuItems.members[i];
+
+##### source/states/menus/MainMenuState.hx (sekitar baris 664)
+--- CARI kode ini (versi vanilla) ---
+			#if desktop
+			if (controls.justPressed('debug_1'))
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			else if (controls.justPressed('debug_1'))
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+				FlxG.sound.play(Paths.sound('funkinAVI/menu/selectSfx'));
+
+##### source/states/PlayState.hx (sekitar baris 5074)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		if(ClientPrefs.data.popUpRating) {
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		rating.loadGraphic(Paths.image(pixelShitPart1 + (((ratingPercent == 1 || cpuControlled) && SONG.song != "Cycled Sins") ? "marvelous" : daRating.image) + (SONG.song == "Malfunction" ? '-mal' : '') + pixelShitPart2));
+		rating.scale.set(0.4, 0.4);
+
+##### source/states/menus/StoryMenuState.hx (sekitar baris 152)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+
+		#if mobile
+		removeTouchPad();
+		addTouchPad("LEFT_FULL", "A_B_X_Y");
+		#end
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+	inline function checkProgression(week:String):Bool
+	{
+		// here we check if the target week is locked;
+		var weekProgress:WeekData = WeekData.weeksLoaded.get(week);
+		return weekProgress.startUnlocked;
+
+##### source/states/menus/StoryMenuState.hx (sekitar baris 205)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#if mobile
+			if(FlxG.keys.justPressed.CONTROL || touchPad.buttonX.justPressed)
+			{
+				persistentUpdate = false;
+				openSubState(new GameplayChangersSubstate());
+				removeTouchPad();
+			}
+			else if(controls.RESET || touchPad.buttonY.justPressed)
+			{
+				persistentUpdate = false;
+				openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
+				removeTouchPad();
+				//FlxG.sound.play(Paths.sound('scrollMenu'));
+			}
+			else if (controls.ACCEPT)
+			{
+				selectWeek();
+			}
+			#else
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+				else if(controls.RESET)
+				{
+					persistentUpdate = false;
+					openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
+					//FlxG.sound.play(Paths.sound('scrollMenu'));
+				}
+
+##### source/states/menus/TitleState.hx (sekitar baris 199)
+--- CARI kode ini (versi vanilla) ---
+			var http = new haxe.Http("https://raw.githubusercontent.com/ShadowMario/FNF-PsychEngine/main/gitVersion.txt");
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			var http = new haxe.Http("https://raw.githubusercontent.com/AliAlafandy/FNF-PsychEngine-0.7.3-Template/main/gitVersion.txt");
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		Application.current.window.title = 'Funkin.avi - ${windowArray[FlxG.random.int(0, windowArray.length-1)]}';
+		AppIcon.changeIcon("newIcon");
+
+##### source/states/menus/TitleState.hx (sekitar baris 227)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			controls.isInSubstate = false; //idfk what's wrong
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		closedState = false;
+
+##### source/states/editors/CharacterEditorState.hx (sekitar baris 137)
+--- CARI kode ini (versi vanilla) ---
+		var tipText:FlxText = new FlxText(FlxG.width - 300, FlxG.height - 24, 300, "Press F1 for Help", 16);
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		var tipText:FlxText = new FlxText(FlxG.width - 300, FlxG.height - 24, 300, 'Press ${(controls.mobileC) ? 'F' : 'F1'} for Help', 16);
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		var tipText:FlxText = new FlxText(FlxG.width - 300, FlxG.height - 24, 300, "Press F1 for Help", 20);
+
+##### source/states/editors/CharacterEditorState.hx (sekitar baris 185)
+--- CARI kode ini (versi vanilla) ---
+		var str:String = "CAMERA
+		\nE/Q - Camera Zoom In/Out
+		\nJ/K/L/I - Move Camera
+		\nR - Reset Camera Zoom
+		\n
+		\nCHARACTER
+		\nCtrl + R - Reset Current Offset
+		\nCtrl + C - Copy Current Offset
+		\nCtrl + V - Paste Copied Offset on Current Animation
+		\nCtrl + Z - Undo Last Paste or Reset
+		\nW/S - Previous/Next Animation
+		\nSpace - Replay Animation
+		\nArrow Keys/Mouse & Right Click - Move Offset
+		\nA/D - Frame Advance (Back/Forward)
+		\n
+		\nOTHER
+		\nF12 - Toggle Silhouettes
+		\nHold Shift - Move Offsets 10x faster and Camera 4x faster
+		\nHold Control - Move camera 4x slower";
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		var str:String;
+		if (controls.mobileC) {
+			str = "CAMERA
+			\nX/Y - Camera Zoom In/Out
+			\nZ - Reset Camera Zoom
+			\n
+			\nCHARACTER
+			\nA - Reset Current Offset
+			\nV/D - Previous/Next Animation
+			\nArrow Buttons - Move Offset
+			\n
+			\nOTHER
+			\nS - Toggle Silhouettes
+			\nHold C - Move Offsets 10x faster and Camera 4x faster";
+		} else {
+			str = "CAMERA
+			\nE/Q - Camera Zoom In/Out
+			\nJ/K/L/I - Move Camera
+			\nR - Reset Camera Zoom
+			\n
+			\nCHARACTER
+			\nCtrl + R - Reset Current Offset
+			\nCtrl + C - Copy Current Offset
+			\nCtrl + V - Paste Copied Offset on Current Animation
+			\nCtrl + Z - Undo Last Paste or Reset
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		var str:Array<String> = ["CAMERA",
+		"E/Q - Camera Zoom In/Out",
+		"J/K/L/I - Move Camera",
+		"R - Reset Camera Zoom",
+		"",
+		"CHARACTER",
+		"Ctrl + R - Reset Current Offset",
+		"Ctrl + C - Copy Current Offset",
+		"Ctrl + V - Paste Copied Offset on Current Animation",
+		"Ctrl + Z - Undo Last Paste or Reset",
+		"W/S - Previous/Next Animation",
+		"Space - Replay Animation",
+		"Arrow Keys/Mouse & Right Click - Move Offset",
+		"A/D - Frame Advance (Back/Forward)",
+		"",
+		"OTHER",
+		"F12 - Toggle Silhouettes",
+		"Hold Shift - Move Offsets 10x faster and Camera 4x faster",
+		"Hold Control - Move camera 4x slower"];
+
+##### source/states/editors/ChartingState.hx (sekitar baris 271)
+--- CARI kode ini (versi vanilla) ---
+		text =
+		"W/S or Mouse Wheel - Change Conductor's strum time
+		\nA/D - Go to the previous/next section
+		\nLeft/Right - Change Snap
+		\nUp/Down - Change Conductor's Strum Time with Snapping" +
+		#if FLX_PITCH
+		"\nLeft Bracket / Right Bracket - Change Song Playback Rate (SHIFT to go Faster)
+		\nALT + Left Bracket / Right Bracket - Reset Song Playback Rate" +
+		#end
+		"\nHold Shift to move 4x faster
+		\nHold Control and click on an arrow to select it
+		\nZ/X - Zoom in/out
+		\n
+		\nEsc - Test your chart inside Chart Editor
+		\nEnter - Play your chart
+		\nQ/E - Decrease/Increase Note Sustain Length
+		\nSpace - Stop/Resume song";
+--- GANTI / TAMBAH menjadi (versi Android) ---
+        if (controls.mobileC) {
+			text = "Up/Down - Change Conductor's strum time
+			\nLeft/Right - Go to the previous/next section" +
+
+			#if FLX_PITCH
+			"\nG - Reset Song Playback Rate" +
+			#end
+
+			"\nHold Y to move 4x faster
+			\nHold F and touch on an arrow to select it
+			\nV/D - Zoom in/out
+			\n
+			\nC - Test your chart inside Chart Editor
+			\nA - Play your chart
+			\nUp/Down (On The Right) - Decrease/Increase Note Sustain Length
+			\nX - Stop/Resume song";
+        } else {
+			text = "W/S or Mouse Wheel - Change Conductor's strum time
+			\nA/D - Go to the previous/next section
+			\nLeft/Right - Change Snap
+			\nUp/Down - Change Conductor's Strum Time with Snapping" +
+			
+			#if FLX_PITCH
+			"\nLeft Bracket / Right Bracket - Change Song Playback Rate (SHIFT to go Faster)
+			\nALT + Left Bracket / Right Bracket - Reset Song Playback Rate" +
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		text = //I want to die knowing this is how the game fucking formats this shitty text
+		"W/S or Mouse Wheel - Change Conductor's strum time                                                               A/D - Go to the previous/next section
+		\nLeft/Right - Change Snap                                                                                                                        Up/Down - Change Conductor's Strum Time with Snapping" +
+		#if FLX_PITCH
+		"\nLeft Bracket / Right Bracket - Change Song Playback Rate (SHIFT to go Faster)
+		\nALT + Left Bracket / Right Bracket - Reset Song Playback Rate" +
+		#end
+		"\nHold Shift to move 4x faster                                                                                                                   Hold Control and click on an arrow to select it
+		\n
+		\nZ/X - Zoom in/out
+		\n
+		\nEsc - Test your chart inside Chart Editor                                                                                            Enter - Play your chart
+		\nQ/E - Decrease/Increase Note Sustain Length                                                                               Space - Stop/Resume song";
+
+##### source/states/editors/ChartingState.hx (sekitar baris 505)
+--- CARI kode ini (versi vanilla) ---
+				for (file in FileSystem.readDirectory(directory)) {
+--- GANTI / TAMBAH menjadi (versi Android) ---
+				for (file in Paths.readDirectory(directory)) {
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		
+
+##### source/states/editors/ChartingState.hx (sekitar baris 911)
+--- CARI kode ini (versi vanilla) ---
+				for (file in FileSystem.readDirectory(directory)) {
+--- GANTI / TAMBAH menjadi (versi Android) ---
+				for (file in Paths.readDirectory(directory)) {
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		var tab_group_event = UI_box.getTab('Events').menu;
+
+##### source/states/editors/ChartingState.hx (sekitar baris 1057)
+--- CARI kode ini (versi vanilla) ---
+		#if desktop
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if (desktop || mobile)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		var tab_group_chart = UI_box.getTab('Charting').menu;
+
+##### source/states/editors/ChartingState.hx (sekitar baris 1187)
+--- CARI kode ini (versi vanilla) ---
+		#if desktop
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		#if (desktop || mobile)
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+		tab_group_chart.add(trackVolumeTxt);
+		tab_group_chart.add(trackVolumeStepper);
+		tab_group_chart.add(instTxt);
+		tab_group_chart.add(waveformTrackDropDown);
+		tab_group_chart.add(muteTrackCheck);
+
+
+##### source/states/editors/ChartingState.hx (sekitar baris 2178)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+			#end
+			
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+
+##### source/states/editors/EditorPlayState.hx (sekitar baris 651)
+--- (penyisipan; lokasi tepatnya tidak ketemu di kode mod) ---
+--- GANTI / TAMBAH menjadi (versi Android) ---
+		if(ClientPrefs.data.popUpRating) {
+--- KODE MOD di sekitar sini (dipakai sekarang) ---
+		if (PlayState.isPixelStage)
+		{
+			pixelShitPart1 = 'pixelUI/';
+			pixelShitPart2 = '-pixel';
+		}
+
+		rating.loadGraphic(Paths.image(pixelShitPart1 + daRating + pixelShitPart2));

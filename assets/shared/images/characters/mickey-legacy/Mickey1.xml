@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Mickey1.png"><SubTexture name="Mickey1 Idle0000" x="698" y="456" width="249" height="425" frameX="-205" frameY="-135" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0001" x="1175" y="425" width="251" height="424" frameX="-204" frameY="-136" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0002" x="1175" y="425" width="251" height="424" frameX="-204" frameY="-136" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0003" x="506" y="885" width="254" height="422" frameX="-203" frameY="-138" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0004" x="759" y="885" width="256" height="420" frameX="-202" frameY="-139" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0005" x="252" y="885" width="254" height="422" frameX="-203" frameY="-138" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0006" x="0" y="885" width="252" height="422" frameX="-204" frameY="-137" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Idle0007" x="1175" y="0" width="251" height="425" frameX="-204" frameY="-135" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Right0000" x="354" y="456" width="344" height="426" frameX="-161" frameY="-134" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Right0001" x="823" y="0" width="351" height="429" frameX="-156" frameY="-131" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Right0002" x="0" y="456" width="354" height="428" frameX="-154" frameY="-132" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Right0003" x="0" y="456" width="354" height="428" frameX="-154" frameY="-132" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Left0000" x="1015" y="885" width="289" height="417" frameX="-171" frameY="-142" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Left0001" x="1425" y="0" width="288" height="417" frameX="-172" frameY="-143" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Left0002" x="1713" y="0" width="289" height="417" frameX="-172" frameY="-143" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Left0003" x="1713" y="0" width="289" height="417" frameX="-172" frameY="-143" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Up0000" x="549" y="0" width="274" height="454" frameX="-185" frameY="-106" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Up0001" x="275" y="0" width="274" height="455" frameX="-184" frameY="-105" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Up0002" x="0" y="0" width="275" height="456" frameX="-184" frameY="-104" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Up0003" x="0" y="0" width="275" height="456" frameX="-184" frameY="-104" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Down0000" x="1713" y="417" width="256" height="390" frameX="-204" frameY="-170" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Down0001" x="1713" y="807" width="258" height="388" frameX="-202" frameY="-172" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Down0002" x="1425" y="417" width="258" height="387" frameX="-202" frameY="-173" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickey1 Down0003" x="1425" y="417" width="258" height="387" frameX="-202" frameY="-173" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

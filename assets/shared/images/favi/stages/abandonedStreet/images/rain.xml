@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Rain.png">
+	
+	
+	<SubTexture name="Rain0000" x="0" y="0" width="940" height="789" />
+	<SubTexture name="Rain0001" x="946" y="0" width="940" height="789" />
+	<SubTexture name="Rain0002" x="1892" y="0" width="940" height="789" />
+	<SubTexture name="Rain0003" x="0" y="795" width="940" height="789" />
+	<SubTexture name="Rain0004" x="946" y="795" width="940" height="789" />
+</TextureAtlas>

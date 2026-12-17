@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Mickeycross.png"><SubTexture name="Mickeycross Idle0000" x="658" y="859" width="278" height="410" frameX="-138" frameY="-158" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0001" x="1409" y="408" width="278" height="405" frameX="-141" frameY="-163" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0002" x="2018" y="0" width="276" height="395" frameX="-151" frameY="-173" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0003" x="1743" y="0" width="274" height="395" frameX="-156" frameY="-173" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0004" x="1071" y="1272" width="274" height="400" frameX="-157" frameY="-168" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0005" x="1409" y="813" width="276" height="404" frameX="-150" frameY="-164" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0006" x="936" y="859" width="279" height="409" frameX="-138" frameY="-158" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Idle0007" x="658" y="859" width="278" height="410" frameX="-138" frameY="-158" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Right0000" x="0" y="1272" width="372" height="406" frameX="-158" frameY="-162" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Right0001" x="1044" y="415" width="363" height="414" frameX="-171" frameY="-154" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Right0002" x="1044" y="0" width="365" height="415" frameX="-170" frameY="-153" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Right0003" x="1345" y="1272" width="366" height="398" frameX="-166" frameY="-170" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Right0004" x="707" y="1272" width="364" height="402" frameX="-168" frameY="-166" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Left0000" x="694" y="434" width="340" height="414" frameX="-42" frameY="-154" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Left0001" x="1409" y="0" width="334" height="408" frameX="-42" frameY="-160" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Left0002" x="372" y="1272" width="336" height="405" frameX="-40" frameY="-163" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Left0003" x="330" y="859" width="328" height="412" frameX="-41" frameY="-156" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Left0004" x="0" y="859" width="330" height="413" frameX="-42" frameY="-155" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Down0000" x="0" y="1678" width="370" height="353" frameX="-96" frameY="-213" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Down0001" x="370" y="1678" width="379" height="342" frameX="-94" frameY="-224" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Down0002" x="1504" y="1678" width="384" height="326" frameX="-94" frameY="-239" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Down0003" x="1125" y="1678" width="379" height="327" frameX="-101" frameY="-239" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Down0004" x="749" y="1678" width="376" height="331" frameX="-100" frameY="-234" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Up0000" x="0" y="434" width="348" height="425" frameX="-108" frameY="-144" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Up0001" x="347" y="0" width="349" height="432" frameX="-103" frameY="-136" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Up0002" x="0" y="0" width="347" height="434" frameX="-102" frameY="-134" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Up0003" x="348" y="434" width="347" height="421" frameX="-103" frameY="-148" frameWidth="600" frameHeight="600" />
+<SubTexture name="Mickeycross Up0004" x="696" y="0" width="348" height="428" frameX="-103" frameY="-141" frameWidth="600" frameHeight="600" />
+</TextureAtlas>

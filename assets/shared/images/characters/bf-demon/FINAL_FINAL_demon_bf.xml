@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="FINAL_FINAL_demon_bf.png" width="4954" height="4315">
+	<SubTexture name="Demon Idle dance0000.png" x="1422" y="676" width="296" height="335" frameX="-3" frameY="-16" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0001.png" x="1374" y="1426" width="335" height="300" rotated="true" frameX="-2" frameY="-17" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0002.png" x="692" y="1424" width="340" height="298" rotated="true" frameX="-5" frameY="-11" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0003.png" x="1033" y="1426" width="340" height="298" rotated="true" frameX="-4" frameY="-12" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0004.png" x="345" y="1422" width="346" height="295" rotated="true" frameX="-6" frameY="-6" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0005.png" x="345" y="1422" width="346" height="295" rotated="true" frameX="-6" frameY="-6" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0006.png" x="1075" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0007.png" x="1075" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0008.png" x="1363" y="0" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0009.png" x="1363" y="0" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0010.png" x="1370" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0011.png" x="1370" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0012.png" x="1370" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon Idle dance0013.png" x="1370" y="1075" width="294" height="350" frameX="-6" frameY="-2" frameWidth="306" frameHeight="355" />
+	<SubTexture name="Demon note down0000.png" x="1658" y="0" width="267" height="332" rotated="true" frameX="-3" frameY="-16" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0001.png" x="1658" y="0" width="267" height="332" rotated="true" frameX="-3" frameY="-16" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0002.png" x="1710" y="1352" width="271" height="339" rotated="true" frameX="-3" frameY="-11" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0003.png" x="1710" y="1352" width="271" height="339" rotated="true" frameX="-3" frameY="-11" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0004.png" x="1517" y="352" width="338" height="278" frameX="-4" frameY="-4" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0005.png" x="1517" y="352" width="338" height="278" frameX="-4" frameY="-4" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0006.png" x="0" y="1444" width="338" height="281" frameX="-4" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0007.png" x="0" y="1444" width="338" height="281" frameX="-4" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0008.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0009.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0010.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0011.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0012.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note down0013.png" x="1665" y="1012" width="281" height="338" rotated="true" frameX="-3" frameY="-2" frameWidth="346" frameHeight="286" />
+	<SubTexture name="Demon note left0000.png" x="0" y="751" width="369" height="343" frameX="-4" frameY="-2" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0001.png" x="0" y="751" width="369" height="343" frameX="-4" frameY="-2" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0002.png" x="345" y="1101" width="366" height="320" frameX="-8" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0003.png" x="345" y="1101" width="366" height="320" frameX="-8" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0004.png" x="713" y="1103" width="361" height="320" frameX="-14" frameY="-24" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0005.png" x="713" y="1103" width="361" height="320" frameX="-14" frameY="-24" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0006.png" x="1064" y="754" width="357" height="320" frameX="-18" frameY="-24" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0007.png" x="1064" y="754" width="357" height="320" frameX="-18" frameY="-24" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0008.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0009.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0010.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0011.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0012.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note left0013.png" x="1159" y="355" width="356" height="320" frameX="-19" frameY="-25" frameWidth="379" frameHeight="348" />
+	<SubTexture name="Demon note right0000.png" x="1012" y="0" width="349" height="353" rotated="true" frameX="-4" frameY="-3" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0001.png" x="1012" y="0" width="349" height="353" rotated="true" frameX="-4" frameY="-3" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0002.png" x="806" y="402" width="352" height="350" frameX="-3" frameY="-2" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0003.png" x="806" y="402" width="352" height="350" frameX="-3" frameY="-2" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0004.png" x="371" y="751" width="348" height="348" frameX="-3" frameY="-3" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0005.png" x="371" y="751" width="348" height="348" frameX="-3" frameY="-3" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0006.png" x="0" y="1095" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0007.png" x="0" y="1095" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0008.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0009.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0010.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0011.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0012.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note right0013.png" x="720" y="754" width="343" height="348" frameX="-2" frameY="-4" frameWidth="361" frameHeight="355" />
+	<SubTexture name="Demon note up0000.png" x="338" y="0" width="333" height="410" frameX="-6" frameY="-2" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0001.png" x="338" y="0" width="333" height="410" frameX="-6" frameY="-2" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0002.png" x="0" y="0" width="337" height="408" frameX="-4" frameY="-4" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0003.png" x="0" y="0" width="337" height="408" frameX="-4" frameY="-4" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0004.png" x="0" y="412" width="402" height="338" rotated="true" frameX="-2" frameY="-10" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0005.png" x="0" y="412" width="402" height="338" rotated="true" frameX="-2" frameY="-10" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0006.png" x="673" y="0" width="338" height="401" frameX="-3" frameY="-11" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0007.png" x="673" y="0" width="338" height="401" frameX="-3" frameY="-11" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0008.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0009.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0010.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0011.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0012.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+	<SubTexture name="Demon note up0013.png" x="404" y="412" width="400" height="338" rotated="true" frameX="-2" frameY="-12" frameWidth="344" frameHeight="416" />
+</TextureAtlas>

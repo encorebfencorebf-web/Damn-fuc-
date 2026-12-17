@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="lightning.png">
+<SubTexture name="lightning10000" x="0" y="0" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10001" x="0" y="1152" width="352" height="41" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10002" x="512" y="0" width="307" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10003" x="0" y="288" width="309" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10004" x="309" y="288" width="340" height="288" frameX="-156" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10005" x="819" y="0" width="467" height="288" frameX="-21" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10006" x="0" y="576" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10007" x="512" y="576" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10008" x="819" y="288" width="122" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10009" x="0" y="0" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10010" x="0" y="0" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning10011" x="0" y="0" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20000" x="0" y="0" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20001" x="1444" y="864" width="117" height="153" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20002" x="0" y="864" width="508" height="288" frameX="-4" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20003" x="508" y="864" width="512" height="288" frameX="0" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20004" x="1286" y="0" width="460" height="288" frameX="-49" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20005" x="1286" y="288" width="456" height="288" frameX="-53" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20006" x="1286" y="576" width="249" height="288" frameX="-61" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20007" x="1535" y="576" width="165" height="288" frameX="-132" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20008" x="1286" y="864" width="158" height="284" frameX="-137" frameY="0" frameWidth="512" frameHeight="288" />
+<SubTexture name="lightning20009" x="1562" y="864" width="111" height="150" frameX="-9" frameY="0" frameWidth="512" frameHeight="288" />
+</TextureAtlas>

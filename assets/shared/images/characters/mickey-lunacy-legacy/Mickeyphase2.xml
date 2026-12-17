@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Mickeyphase2.png"><SubTexture name="Mickeyphase2 Up0000" x="777" y="0" width="387" height="472" frameX="-157" frameY="-88" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Up0001" x="390" y="0" width="388" height="473" frameX="-157" frameY="-86" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Up0002" x="0" y="0" width="390" height="474" frameX="-156" frameY="-86" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Up0003" x="0" y="0" width="390" height="474" frameX="-156" frameY="-86" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Right0000" x="730" y="1317" width="435" height="374" frameX="-162" frameY="-186" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Right0001" x="1875" y="0" width="436" height="373" frameX="-162" frameY="-187" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Right0002" x="1165" y="1317" width="437" height="374" frameX="-162" frameY="-186" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Right0003" x="1165" y="1317" width="437" height="374" frameX="-162" frameY="-186" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Left0000" x="0" y="1317" width="386" height="413" frameX="-64" frameY="-147" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Left0001" x="1491" y="0" width="383" height="413" frameX="-66" frameY="-147" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Left0002" x="964" y="900" width="384" height="414" frameX="-65" frameY="-146" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Left0003" x="964" y="900" width="384" height="414" frameX="-65" frameY="-146" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0000" x="0" y="900" width="324" height="417" frameX="-159" frameY="-142" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0001" x="324" y="900" width="321" height="416" frameX="-161" frameY="-144" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0002" x="644" y="900" width="320" height="416" frameX="-162" frameY="-144" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0003" x="1164" y="423" width="318" height="418" frameX="-159" frameY="-141" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0004" x="1164" y="0" width="328" height="423" frameX="-153" frameY="-137" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0005" x="0" y="474" width="326" height="426" frameX="-152" frameY="-134" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0006" x="326" y="474" width="327" height="426" frameX="-151" frameY="-134" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Idle0007" x="653" y="474" width="327" height="426" frameX="-151" frameY="-134" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Down0000" x="1491" y="413" width="342" height="398" frameX="-141" frameY="-162" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Down0001" x="1491" y="811" width="344" height="395" frameX="-140" frameY="-164" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Down0002" x="386" y="1317" width="345" height="393" frameX="-140" frameY="-167" frameWidth="600" frameHeight="560" />
+<SubTexture name="Mickeyphase2 Down0003" x="386" y="1317" width="345" height="393" frameX="-140" frameY="-167" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

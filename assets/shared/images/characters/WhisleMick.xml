@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="WhisleMick.png">
+<SubTexture name="WhisleMick Idle0000" x="564" y="531" width="323" height="418" frameX="-132" frameY="-125" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick UpPose0000" x="415" y="0" width="275" height="468" frameX="-178" frameY="-72" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick UpPose0001" x="690" y="0" width="298" height="458" frameX="-164" frameY="-81" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick DownPose0000" x="0" y="1379" width="422" height="409" frameX="-86" frameY="-142" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick DownPose0001" x="0" y="0" width="415" height="531" frameX="-95" frameY="-20" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick LeftPose0000" x="272" y="531" width="292" height="425" frameX="-136" frameY="-124" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick LeftPose0001" x="0" y="531" width="272" height="433" frameX="-157" frameY="-115" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick RightPose0000" x="698" y="963" width="377" height="413" frameX="-139" frameY="-136" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick RightPose0001" x="0" y="963" width="374" height="416" frameX="-139" frameY="-133" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0001" x="1075" y="963" width="326" height="411" frameX="-131" frameY="-130" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0002" x="422" y="1379" width="331" height="408" frameX="-127" frameY="-133" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0003" x="1634" y="0" width="326" height="411" frameX="-131" frameY="-131" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0004" x="374" y="963" width="324" height="414" frameX="-132" frameY="-128" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0005" x="1311" y="0" width="323" height="416" frameX="-132" frameY="-126" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0006" x="988" y="418" width="323" height="417" frameX="-132" frameY="-126" frameWidth="660" frameHeight="560" />
+<SubTexture name="WhisleMick Idle0007" x="988" y="0" width="323" height="418" frameX="-132" frameY="-125" frameWidth="660" frameHeight="560" />
+</TextureAtlas>

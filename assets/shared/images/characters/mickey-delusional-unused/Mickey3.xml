@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="Mickey3.png"><SubTexture name="Mickey3 Right0000" x="804" y="552" width="402" height="505" frameX="-237" frameY="-90" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Right0001" x="402" y="552" width="402" height="509" frameX="-236" frameY="-86" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Right0002" x="0" y="552" width="402" height="510" frameX="-237" frameY="-85" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Left0000" x="1244" y="0" width="475" height="460" frameX="-69" frameY="-139" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Left0001" x="0" y="1062" width="477" height="455" frameX="-68" frameY="-144" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Left0002" x="477" y="1062" width="480" height="454" frameX="-66" frameY="-145" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Down0000" x="723" y="1516" width="484" height="411" frameX="-90" frameY="-187" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Down0001" x="1206" y="1516" width="482" height="410" frameX="-93" frameY="-189" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Down0002" x="2105" y="0" width="483" height="406" frameX="-92" frameY="-192" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Up0000" x="413" y="0" width="416" height="548" frameX="-76" frameY="-49" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Up0001" x="829" y="0" width="415" height="546" frameX="-80" frameY="-51" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Up0002" x="0" y="0" width="413" height="552" frameX="-80" frameY="-45" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0000" x="1344" y="1062" width="362" height="440" frameX="-198" frameY="-156" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0001" x="363" y="1516" width="360" height="438" frameX="-203" frameY="-158" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0002" x="0" y="1516" width="363" height="440" frameX="-198" frameY="-156" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0003" x="1719" y="900" width="376" height="444" frameX="-183" frameY="-152" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0004" x="1719" y="451" width="380" height="449" frameX="-178" frameY="-147" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0005" x="1719" y="0" width="386" height="451" frameX="-170" frameY="-145" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0006" x="957" y="1062" width="387" height="452" frameX="-169" frameY="-144" frameWidth="660" frameHeight="600" />
+<SubTexture name="Mickey3 Idle0007" x="1244" y="460" width="386" height="452" frameX="-170" frameY="-144" frameWidth="660" frameHeight="600" />
+</TextureAtlas>
