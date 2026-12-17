@@ -7,6 +7,7 @@ import flixel.addons.transition.FlxTransitionableState;
 import lime.app.Application;
 import flash.system.System;
 import flixel.effects.FlxFlicker;
+import flixel.text.FlxText;
 
 import flixel.input.keyboard.FlxKey;
 
@@ -274,6 +275,16 @@ class MainMenuState extends MusicBeatState
 				add(filter);
 			}
 		}
+
+		// Teks port: tengah atas, besar, warna biru
+		var portText = new FlxText(0, 15, FlxG.width, "PORT OPTIMIZED BY BFEXEOPT");
+		portText.setFormat(Paths.font('DisneyFont.ttf'), 48, 0xFF1E90FF, CENTER, OUTLINE, FlxColor.BLACK);
+		portText.borderSize = 3;
+		portText.scrollFactor.set(0, 0);
+		portText.antialiasing = ClientPrefs.data.antialiasing;
+		portText.cameras = [camHUD];
+		add(portText);
+
 		if (FlxG.stage.window.title.contains('*cantaloupe jumpscare*'))
 			coolMenuEvents(4);
 
