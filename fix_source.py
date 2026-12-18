@@ -3,18 +3,19 @@ from pathlib import Path
 
 changed = set()
 
-def edit(path, fn):
+def edit(path, fn, quiet=False):
     p = Path(path)
     if not p.exists():
-        print(f"SKIP (tidak ada): {path}")
+        if not quiet:
+            print(f"SKIP (tidak ada): {path}")
         return
-    old = p.read_text(encoding="utf-8")
+    old = p.read_text(encoding="utf-8", errors="ignore")
     new = fn(old)
     if new != old:
         p.write_text(new, encoding="utf-8")
-        changed.add(path)
+        changed.add(str(path))
         print(f"FIXED: {path}")
-    else:
+    elif not quiet:
         print(f"Tidak berubah: {path}")
 
 def rx(pattern, repl):
@@ -32,30 +33,22 @@ edit("source/states/editors/EditorPlayState.hx",
 edit("source/states/options/GameplaySettingsSubState.hx",
      rx(r"(\t\}\n)\}(\s*\n\s*function onChangeVibration)", r"\1\2"))
 
-# 4. MusicPlayer: #else menggantung
+# 4. MusicPlayer: tambah playbackRate + setPlaybackRate
 def fix_music(t):
-    lines = t.split("\n")
-    n_if = sum(1 for l in lines if l.strip().startswith("#if"))
-    n_end = sum(1 for l in lines if l.strip().startswith("#end"))
-    out, depth = [], 0
-    for i, l in enumerate(lines):
-        s = l.strip()
-        if s.startswith("#if"):
-            depth += 1
-        elif s.startswith("#end"):
-            depth -= 1
-        elif s == "#else":
-            nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
-            if nxt == "}":
-                if depth <= 0:
-                    continue
-                if n_if > n_end:
-                    out.append(l)
-                    out.append(l[:len(l) - len(l.lstrip())] + "#end")
-                    depth -= 1
-                    continue
-        out.append(l)
-    return "\n".join(out)
+    if "function setPlaybackRate" in t:
+        return t
+    t = re.sub(r"(\n[ \t]*var wasPlaying:Bool;)",
+               r"\1\n\n\tpublic var playbackRate:Float = 1;", t, count=1)
+    method = (
+        "\tfunction setPlaybackRate()\n"
+        "\t{\n"
+        "\t\tFlxG.sound.music.pitch = playbackRate;\n"
+        "\t\tif (FreeplayState.vocals != null) FreeplayState.vocals.pitch = playbackRate;\n"
+        "\t\tif (FreeplayState.vocalsOpp != null) FreeplayState.vocalsOpp.pitch = playbackRate;\n"
+        "\t}\n\n"
+    )
+    return re.sub(r"([ \t]*function setVocalsTime)",
+                  lambda m: method + m.group(1), t, count=1)
 
 edit("source/gameObjects/ui/MusicPlayer.hx", fix_music)
 
@@ -90,7 +83,7 @@ def fix_storage(t):
 
 edit("source/mobile/backend/StorageUtil.hx", fix_storage)
 
-# 8. MusicBeatState: dua destroy digabung + guard Discord
+# 8. MusicBeatState: dua destroy digabung jadi satu
 def fix_musicbeat(t):
     if t.count("override function destroy") >= 2:
         t2, n = re.subn(
@@ -102,16 +95,13 @@ def fix_musicbeat(t):
             t = re.sub(r"(override function destroy\(\):Void\s*\{\s*)super\.destroy\(\);",
                        r"\1removeTouchPad();\n        removeMobileControls();\n        super.destroy();",
                        t2, count=1)
-    return guard_discord(t)
+    return t
 
 edit("source/backend/menu/MusicBeatState.hx", fix_musicbeat)
 
-# 9. StoryMenuState: #end nyasar + guard Discord
-def fix_story(t):
-    t = re.sub(r"(selectWeek\(\);\s*\}[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n", r"\1", t, count=1)
-    return guard_discord(t)
-
-edit("source/states/menus/StoryMenuState.hx", fix_story)
+# 9. StoryMenuState: #end nyasar setelah selectWeek();
+edit("source/states/menus/StoryMenuState.hx",
+     rx(r"(selectWeek\(\);\s*\}[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n", r"\1"))
 
 # 10. Framerate: tambah positionFPS
 def fix_framerate(t):
@@ -140,13 +130,20 @@ def fix_icon(t):
 edit("source/backend/windows/AppIcon.hx", fix_icon)
 
 # 12. FlashingState: #end yatim setelah loop add(i)
-def fix_flashing(t):
-    return re.sub(r"(for \(i in \[fog, bg, sign, warnText, vignette\]\)\s*\n\s*add\(i\);[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n",
-                  r"\1", t, count=1)
+edit("source/states/FlashingState.hx",
+     rx(r"(for \(i in \[fog, bg, sign, warnText, vignette\]\)\s*\n\s*add\(i\);[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n", r"\1"))
 
-edit("source/states/FlashingState.hx", fix_flashing)
+# 13. VisualsUISubState: #end yatim setelah opsi debugInfo
+edit("source/states/options/VisualsUISubState.hx",
+     rx(r"('debugInfo',\s*'bool',\s*false\);\s*addOption\(option\);[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n", r"\1"))
 
-# 13. Laporan #if / #end tidak seimbang (info saja)
+# 14. Bungkus panggilan DiscordClient satu baris (Discord hanya ada di desktop)
+for f in Path("source").rglob("*.hx"):
+    if "discord" in str(f).lower():
+        continue
+    edit(str(f), guard_discord, quiet=True)
+
+# 15. Laporan #if / #end tidak seimbang (info saja)
 skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
 print("\n== Cek #if / #end ==")
 for f in Path("source").rglob("*.hx"):
@@ -158,5 +155,5 @@ for f in Path("source").rglob("*.hx"):
 
 if "--push" in sys.argv and changed:
     subprocess.run(["git", "add", *sorted(changed)], check=True)
-    subprocess.run(["git", "commit", "-m", "Fix source: FlashingState, destroy, positionFPS, dll"], check=True)
+    subprocess.run(["git", "commit", "-m", "Fix source: MusicPlayer, VisualsUISubState, Discord guard"], check=True)
     subprocess.run(["git", "push"], check=True)
