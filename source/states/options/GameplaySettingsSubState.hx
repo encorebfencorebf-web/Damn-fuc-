@@ -154,7 +154,7 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 	{
 		FlxG.sound.play(Paths.sound('hitsound'), ClientPrefs.data.hitsoundVolume);
 	}
-}
+
 
 	function onChangeVibration()
 	{

@@ -763,7 +763,7 @@ class EditorPlayState extends MusicBeatSubstate
 			},
 			startDelay: Conductor.crochet * 0.001
 		});
-		}
+
 	}
 
 	private function onKeyPress(event:KeyboardEvent):Void
