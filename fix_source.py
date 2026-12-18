@@ -153,6 +153,18 @@ for f in Path("source").rglob("*.hx"):
     if a != b:
         print(f"TIDAK SEIMBANG: {f} (#if={a}, #end={b})")
 
+# 16. GameplaySettingsSubState: tambah } penutup class jika kurang tepat satu
+def fix_gameplay_end(t):
+    code = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', '', t, flags=re.S)
+    diff = code.count("{") - code.count("}")
+    if diff == 1:
+        return t.rstrip() + "\n}\n"
+    if diff != 0:
+        print(f"GameplaySettingsSubState: selisih kurung {{ }} = {diff}, tidak diubah")
+    return t
+
+edit("source/states/options/GameplaySettingsSubState.hx", fix_gameplay_end)
+
 if "--push" in sys.argv and changed:
     subprocess.run(["git", "add", *sorted(changed)], check=True)
     subprocess.run(["git", "commit", "-m", "Fix source: MusicPlayer, VisualsUISubState, Discord guard"], check=True)
