@@ -1,92 +1,196 @@
-import re, subprocess, sys
-from pathlib import Path
+#if !macro
+/**
+ * ## This file acts as a global import of all the classes you want to utilize on everything in the code!
+ * 
+ * here are examples of what you can put in here:
+ * 
+ * ```haxe
+ * import YourClassHere;
+ * import folder.YourClassHere;
+ * import YourClassHere.AnotherClass;
+ * using YourClassHere; // (`using` is ONLY useful for class extensions!)
+ * using folder.folder2.YourClassHere;
+ * ```
+ * 
+ * There are many more ways of using this file, so go nuts!
+ */
 
-changed = set()
+ // import objects, menus and backend support
+import backend.*;
+import backend.menu.*;
+import backend.song.*;
+import backend.data.*;
+import backend.embeddedFiles.*;
+import backend.windows.*;
+import gameObjects.*;
+import gameObjects.ui.*;
+import gameObjects.utils.*;
+import gameObjects.stages.*;
+import gameObjects.ui.animatedText.*;
+import gameObjects.ui.notes.*;
+import gameObjects.ui.customEditorUI.*;
+import gameObjects.ui.customEditorUI.psychUI.*; //Psych-UI
 
-def edit(path, fn):
-    p = Path(path)
-    if not p.exists():
-        print(f"SKIP (tidak ada): {path}")
-        return
-    old = p.read_text(encoding="utf-8")
-    new = fn(old)
-    if new != old:
-        p.write_text(new, encoding="utf-8")
-        changed.add(path)
-        print(f"FIXED: {path}")
-    else:
-        print(f"Tidak berubah: {path}")
+// import screens you see in-game
+import substates.*;
+import states.*;
+import states.editors.*;
+import states.options.*;
+import states.menus.*;
+import states.menus.freeplay.*;
 
-def rx(pattern, repl):
-    return lambda t: re.sub(pattern, repl, t, count=1)
+//Mobile Controls
+import mobile.objects.MobileControls;
+import mobile.objects.IMobileControls;
+import mobile.objects.Hitbox;
+import mobile.objects.TouchPad;
+import mobile.objects.TouchButton;
+import mobile.input.MobileInputID;
+import mobile.backend.MobileData;
+import mobile.input.MobileInputManager;
+import mobile.backend.TouchUtil;
 
-# 1-3. Kurung kurawal berlebih
-edit("source/states/PlayState.hx",
-     rx(r"(\n\t\}\n)\t\}(\s*\n\s*public var strumsBlocked)", r"\1\2"))
-edit("source/states/editors/EditorPlayState.hx",
-     rx(r"(\t\t\}\);\n)\t\t\}(\n\t\}\s*\n\s*private function onKeyPress)", r"\1\2"))
-edit("source/states/options/GameplaySettingsSubState.hx",
-     rx(r"(\t\}\n)\}(\s*\n\s*function onChangeVibration)", r"\1\2"))
+// Android
+#if android
+import android.content.Context as AndroidContext;
+import android.widget.Toast as AndroidToast;
+import android.os.Environment as AndroidEnvironment;
+import android.Permissions as AndroidPermissions;
+import android.Settings as AndroidSettings;
+import android.Tools as AndroidTools;
+import android.os.Build.VERSION as AndroidVersion;
+import android.os.Build.VERSION_CODES as AndroidVersionCode;
+import android.os.BatteryManager as AndroidBatteryManager;
+#end
 
-# 4. MusicPlayer: #else menggantung
-def fix_music(t):
-    lines = t.split("\n")
-    n_if = sum(1 for l in lines if l.strip().startswith("#if"))
-    n_end = sum(1 for l in lines if l.strip().startswith("#end"))
-    out, depth = [], 0
-    for i, l in enumerate(lines):
-        s = l.strip()
-        if s.startswith("#if"):
-            depth += 1
-        elif s.startswith("#end"):
-            depth -= 1
-        elif s == "#else":
-            nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
-            if nxt == "}":
-                if depth <= 0:
-                    continue
-                if n_if > n_end:
-                    out.append(l)
-                    out.append(l[:len(l) - len(l.lstrip())] + "#end")
-                    depth -= 1
-                    continue
-        out.append(l)
-    return "\n".join(out)
+// Base Stage
+import backend.BaseStage.StageAssetData;
+import backend.BaseStage.AssetType;
+import backend.BaseStage.AssetPriority;
+import backend.BaseStage.*;
 
-edit("source/gameObjects/ui/MusicPlayer.hx", fix_music)
 
-# 5. project.xml: macro flash di paling atas, include('my.pack') dihapus
-def fix_xml(t):
-    t = re.sub(r"[ \t]*<haxeflag name=\"--macro\" value=\"(allowPackage\('flash'\)|include\('my\.pack'\))\" />[ \t]*\n", "", t)
-    flag = ("\n\t<!-- Macro fix: harus paling atas -->\n"
-            "\t<haxeflag name=\"--macro\" value=\"allowPackage('flash')\" />\n")
-    return re.sub(r"(<app [^>]*?/>)", lambda m: m.group(1) + flag, t, count=1)
+//import game over screens
+import substates.GameOverScreens.BaseGameOver; //default fnf screen
+import substates.GameOverScreens.ManiaLoseScreen; //mania charts only
+import substates.GameOverScreens.Episode1Death; //Episode 1
+import substates.GameOverScreens.DelusionalDeath; //Delusional Exclusive
+import substates.GameOverScreens.EpicFailLmao; //Don't Cross Ragebait
+import substates.GameOverScreens.EverettBaseDeath; //Default Everett Death
+import substates.GameOverScreens.WarGameOver; //War Dilemma Exclusive
+import substates.GameOverScreens.WompWompSadMan; //Birthday Exclusive
+import substates.GameOverScreens.MalsquareDeath; //Malfunction Exclusive
+import substates.GameOverScreens.MalsquareTrollScreen; //Least Annoying Thing in the mod
 
-edit("project.xml", fix_xml)
+//import pause screens
+import substates.PauseScreens.PauseSubState; //default fnf screen
+import substates.PauseScreens.FAVIPauseSubState; //favi screen
+import substates.PauseScreens.PauseManiaSubstate; //mania screen
 
-# 6. import.hx: #end dari '#if !macro' dipindah ke paling bawah file
-def fix_import(t):
-    if "//IMPORT_GUARD_FIXED" in t:
-        return t
-    new, n = re.subn(r"(using StringTools;)[ \t]*\r?\n[ \t]*#end[ \t]*(\r?\n)", r"\1\2", t, count=1)
-    if n == 0:
-        print("import.hx: pola 'using StringTools; #end' tidak ketemu, tidak diubah")
-        return t
-    return "//IMPORT_GUARD_FIXED\n" + new.rstrip("\n") + "\n\n#end\n"
+// import specific menus and gameObjects to prevent compile errors
+#if desktop
+import backend.discord.Discord;
+#end
+import states.editors.ChartingState;
+import gameObjects.Character;
+import backend.song.Conductor;
+import backend.data.StageData;
+import backend.data.WeekData;
+import backend.Controls;
+import mobile.backend.StorageUtil;
 
-edit("source/import.hx", fix_import)
+// import modchart system
+import modcharting.*;
 
-# 7. Laporan #if / #end tidak seimbang (info saja)
-skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
-print("\n== Cek #if / #end ==")
-for f in Path("source").rglob("*.hx"):
-    code = skip.sub("", f.read_text(errors="ignore"))
-    a = len(re.findall(r"#if\b", code))
-    b = len(re.findall(r"#end\b", code))
-    if a != b:
-        print(f"TIDAK SEIMBANG: {f} (#if={a}, #end={b})")
+// import shaders
+import shaders.ColorSwap;
+import shaders.BlendModeEffect;
+import shaders.WiggleEffect;
+import shaders.WiggleEffect.WiggleEffectType;
+import shaders.OutlineEffect;
+import shaders.DropShadowShader;
+import shaders.BlendEffect;
 
-if "--push" in sys.argv and changed:
-    subprocess.run(["git", "add", *sorted(changed)], check=True)
-    subprocess.run(["git", "commit", "-m", "Fix source: import guard, macro flash, #else"], check=True)
-    subprocess.run(["git", "push"], check=True)
+// stuff that won't let you compile unless they're being used
+#if VIDEOS_ALLOWED
+import gameObjects.video.VideoSprite;
+#end
+import backend.song.Conductor.BPMChangeEvent;
+import backend.song.Section.SwagSection;
+import backend.song.Song.SwagSong;
+import gameObjects.transitions.CustomFadeTransition;
+import gameObjects.ui.notes.Note.EventNote;
+
+// import majority of classes the game uses from flixel almost everywhere
+import flixel.*;
+import flixel.ui.*;
+import flixel.effects.particles.*;
+import flixel.addons.display.*;
+import flixel.addons.effects.*;
+import flixel.addons.text.*;
+import flixel.addons.ui.*;
+import flixel.group.*;
+import flixel.addons.effects.chainable.*;
+import flixel.math.*;
+import flixel.tweens.*;
+import flixel.util.*;
+import flixel.graphics.*;
+import flixel.text.*;
+import flixel.graphics.tile.*;
+import flixel.graphics.frames.*;
+import flixel.graphics.atlas.*;
+
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.tweens.FlxTween.FlxTweenManager;
+import flixel.text.FlxText.FlxTextAlign;
+import flixel.text.FlxText.FlxTextBorderStyle;
+import flixel.util.FlxSignal.FlxTypedSignal;
+
+#if flxanimate
+import flxanimate.*;
+#end
+
+//Flixel
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.FlxCamera;
+import flixel.util.FlxDestroyUtil;
+import flixel.math.FlxMath;
+import flixel.math.FlxPoint;
+import flixel.util.FlxColor;
+import flixel.util.FlxTimer;
+import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.group.FlxSpriteGroup;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import shaders.flixel.system.FlxShader;
+
+#if (flixel <= "5.2.2")
+	import flixel.system.FlxSound;
+#else
+	import flixel.sound.FlxSound;
+#end
+
+using StringTools;
+#end
+
+import backend.song.Section.SwagSection;
+import backend.song.Conductor;
+import backend.song.Song;
+
+import states.PlayState;
+import backend.CoolUtil;
+import backend.data.ClientPrefs;
+import backend.Paths;
+import states.LoadingState;
+import backend.Difficulty;
+import backend.menu.MusicBeatSubstate;
+
+import gameObjects.ui.notes.Note;
+import gameObjects.ui.notes.StrumNote;
+
+#if sys
+import sys.FileSystem;
+import sys.io.File;
+#end
