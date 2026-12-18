@@ -30,7 +30,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # Cache dependency Gradle supaya tidak unduh ulang tiap build
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
@@ -41,7 +40,7 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-
 
-      # Mirror Maven Central + retry, berlaku untuk semua Gradle (termasuk dari lime)
+      # Mirror Maven Central + retry (menghindari HTTP 429)
       - name: Setup Gradle mirror
         run: |
           mkdir -p ~/.gradle/init.d
@@ -73,8 +72,6 @@ jobs:
           systemProp.org.gradle.internal.repository.max.retries=8
           systemProp.org.gradle.internal.repository.initial.backoff=2000
           EOF
-          echo "Init script terpasang:"
-          cat ~/.gradle/init.d/mirror.gradle
 
       - name: Install libraries
         run: |
@@ -161,36 +158,44 @@ jobs:
             sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$f"
             echo "Dipatch: $f"
           done < /tmp/patched.txt
-          find . -name "file_paths.xml" -not -path "./export/*" | head || true
 
       # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
       - name: Compile
         id: compile
         continue-on-error: true
-        run: haxelib run lime build android -armv7 -arm64 -final
+        run: |
+          set -o pipefail
+          haxelib run lime build android -armv7 -arm64 -final 2>&1 | tee compile.log
 
-      # Kalau Gradle gagal (manifest / 429), jalankan Gradle saja dengan retry
+      # Rangkuman error compile Haxe/C++ (jalan hanya kalau Compile gagal)
+      - name: Ringkasan error compile
+        if: steps.compile.outcome == 'failure'
+        run: |
+          echo "===== BARIS ERROR HAXE/C++ ====="
+          grep -nE "Error|error:|: characters [0-9]+-[0-9]+ :|undefined reference|FAILED" compile.log | head -n 60 || true
+          echo ""
+          echo "===== libApplicationMain.so ====="
+          find export -name "libApplicationMain.so" || echo "TIDAK ADA -> compile Haxe/C++ gagal"
+
+      # Fallback hanya untuk kegagalan Gradle (429/manifest), BUKAN kegagalan compile
       - name: Fallback - Gradle dengan retry
         if: steps.compile.outcome == 'failure'
         run: |
           B=export/release/android/bin
           M=$B/app/src/main/AndroidManifest.xml
-          if [ ! -f "$M" ]; then
-            echo "Manifest tidak ada, kegagalan terjadi sebelum tahap Gradle (cek log Compile)."
+          if [ -z "$(find export -name libApplicationMain.so 2>/dev/null)" ]; then
+            echo "::error::Compile Haxe/C++ GAGAL (libApplicationMain.so tidak ada). Lihat step 'Ringkasan error compile'."
             exit 1
           fi
+          [ -f "$M" ] || { echo "Manifest tidak ada"; exit 1; }
           sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$M"
           python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('$M'); print('Manifest XML valid')"
           cd $B
           chmod +x gradlew
           for i in 1 2 3 4; do
             echo "=== Percobaan Gradle $i ==="
-            if ./gradlew assembleDebug --no-daemon --refresh-dependencies; then
-              exit 0
-            fi
-            WAIT=$((i * 45))
-            echo "Gagal, tunggu ${WAIT}s lalu coba lagi..."
-            sleep $WAIT
+            if ./gradlew assembleDebug --no-daemon; then exit 0; fi
+            sleep $((i * 45))
           done
           echo "Gradle gagal setelah 4 percobaan"
           exit 1
@@ -211,14 +216,24 @@ jobs:
           EOF
           cat -n "$M" || true
 
+      - name: Upload compile log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compile-log
+          path: compile.log
+          if-no-files-found: ignore
+
+      # Pastikan APK benar-benar berisi library native
       - name: Locate APK
         run: |
           APK=$(find export -name "*.apk" | head -n 1)
-          if [ -z "$APK" ]; then
-            echo "APK tidak ditemukan"
-            exit 1
-          fi
+          [ -n "$APK" ] || { echo "APK tidak ditemukan"; exit 1; }
           echo "APK: $APK"
+          echo "== Library native di APK =="
+          unzip -l "$APK" | grep -E "lib/.*(libApplicationMain|libSDL|libhxcpp)" || true
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libApplicationMain.so" || { echo "::error::APK tidak berisi libApplicationMain.so (arm64)"; exit 1; }
+          unzip -l "$APK" | grep -q "lib/armeabi-v7a/libApplicationMain.so" || { echo "::error::APK tidak berisi libApplicationMain.so (armv7)"; exit 1; }
           mkdir -p dist
           cp "$APK" dist/
 
