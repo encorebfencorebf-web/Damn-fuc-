@@ -238,7 +238,6 @@ class MusicPlayer extends FlxGroup
 			updateTimeTxt();
 		}
 		#end
-		#else
 	}
 
 	function setVocalsTime(time:Float)
