@@ -5,7 +5,6 @@ import states.menus.TitleState;
 import lime.utils.Assets as LimeAssets;
 import openfl.utils.Assets as OpenFLAssets;
 import flixel.addons.util.FlxAsyncLoop;
-import openfl.utils.ByteArray;
 import haxe.io.Path;
 import flixel.ui.FlxBar;
 import flixel.ui.FlxBar.FlxBarFillDirection;
@@ -64,8 +63,9 @@ class CopyState extends MusicBeatState
 		loadedText.alignment = CENTER;
 		add(loadedText);
 
-		var ticks:Int = 15;
-		if (maxLoopTimes <= 15)
+		// jumlah file per frame; kecil = layar lebih sering digambar (FPS lebih tinggi)
+		var ticks:Int = 3;
+		if (maxLoopTimes <= 3)
 			ticks = 1;
 
 		copyLoop = new FlxAsyncLoop(maxLoopTimes, copyAsset, ticks);
@@ -86,15 +86,8 @@ class CopyState extends MusicBeatState
 				if (failedFiles.length > 0)
 				{
 					backend.FileLog.write('CopyState: ' + failedFiles.length + ' file gagal disalin');
-					for (f in failedFilesStack)
+					for (f in failedFiles)
 						backend.FileLog.write('  ' + f);
-					try
-					{
-						if (!FileSystem.exists('logs'))
-							FileSystem.createDirectory('logs');
-						File.saveContent('logs/' + Date.now().toString().replace(' ', '-').replace(':', "'") + '-CopyState.txt', failedFilesStack.join('\n'));
-					}
-					catch (e:Dynamic) {}
 				}
 				backend.FileLog.write('CopyState: selesai');
 				MusicBeatState.switchState(new TitleState());
@@ -110,6 +103,9 @@ class CopyState extends MusicBeatState
 
 	public function copyAsset()
 	{
+		if (loopTimes >= locatedFiles.length)
+			return;
+
 		var file = locatedFiles[loopTimes];
 		loopTimes++;
 		if (!FileSystem.exists(file))
@@ -126,18 +122,39 @@ class CopyState extends MusicBeatState
 					if (textFilesExtensions.contains(Path.extension(file).toLowerCase()))
 						createContentFromInternal(file);
 					else
-						File.saveBytes(file, OpenFLAssets.getBytes(internal));
+						copyBinary(file, internal);
 				}
 				else
 				{
 					failedFiles.push(internal + " (File Doesn't Exist)");
-					failedFilesStack.push('Asset $internal does not exist.');
 				}
 			}
 			catch (e:haxe.Exception)
 			{
-				failedFiles.push('${getFile(file)} (${e.message})');
-				failedFilesStack.push('${getFile(file)} (${e.stack})');
+				failedFiles.push(getFile(file) + ' (' + e.message + ')');
+			}
+		}
+	}
+
+	function copyBinary(file:String, internal:String):Void
+	{
+		try
+		{
+			File.saveBytes(file, OpenFLAssets.getBytes(internal));
+		}
+		catch (e:Dynamic)
+		{
+			// cadangan (terutama font): baca langsung dari APK
+			try
+			{
+				var bytes = lime.utils.Bytes.fromFile(file);
+				if (bytes == null)
+					throw 'Bytes.fromFile mengembalikan null';
+				File.saveBytes(file, bytes);
+			}
+			catch (e2:Dynamic)
+			{
+				failedFiles.push(internal + ' (' + Std.string(e2) + ')');
 			}
 		}
 	}
@@ -156,8 +173,7 @@ class CopyState extends MusicBeatState
 		}
 		catch (e:haxe.Exception)
 		{
-			failedFiles.push('${getFile(file)} (${e.message})');
-			failedFilesStack.push('${getFile(file)} (${e.stack})');
+			failedFiles.push(getFile(file) + ' (' + e.message + ')');
 		}
 	}
 
