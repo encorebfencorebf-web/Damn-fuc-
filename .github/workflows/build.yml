@@ -159,6 +159,95 @@ jobs:
             echo "Dipatch: $f"
           done < /tmp/patched.txt
 
+      # Perbaikan project.xml, CoolUtil, Main (script ditanam di sini, tidak perlu file lain)
+      - name: Terapkan perbaikan source
+        run: |
+          cat > fix_ci.py <<'EOF'
+          import re
+          from pathlib import Path
+
+          def edit(path, fn):
+              p = Path(path)
+              if not p.exists():
+                  print("SKIP (tidak ada):", path)
+                  return
+              old = p.read_text(encoding="utf-8", errors="ignore")
+              new = fn(old)
+              if new != old:
+                  p.write_text(new, encoding="utf-8")
+                  print("FIXED:", path)
+              else:
+                  print("Tidak berubah:", path)
+
+          def fix_project(t):
+              if "Macro fix: harus paling atas" not in t:
+                  t = re.sub(r"[ \t]*<haxeflag name=\"--macro\" value=\"(allowPackage\('flash'\)|include\('my\.pack'\))\" />[ \t]*\r?\n", "", t)
+                  flag = ("\n    <!-- Macro fix: harus paling atas -->\n"
+                          "    <haxeflag name=\"--macro\" value=\"allowPackage('flash')\" />\n")
+                  t = re.sub(r"(<app [^>]*?/>)", lambda m: m.group(1) + flag, t, count=1)
+              if "HXCPP_CHECK_POINTER_ALWAYS" not in t:
+                  block = ("\n    <!-- HXCPP_CHECK_POINTER_ALWAYS -->\n"
+                           "    <haxedef name=\"HXCPP_CHECK_POINTER\" />\n"
+                           "    <haxedef name=\"HXCPP_STACK_LINE\" />\n"
+                           "    <haxedef name=\"HXCPP_STACK_TRACE\" />\n")
+                  t = t.replace("</project>", block + "\n</project>", 1)
+              if 'name="COPYSTATE_ALLOWED"' not in t:
+                  if Path("source/states/CopyState.hx").exists():
+                      t = re.sub(r'(<define name="HSCRIPT_ALLOWED"[^>]*/>)',
+                                 r'\1\n    <define name="COPYSTATE_ALLOWED" if="mobile" />', t, count=1)
+                  else:
+                      print("CATATAN: CopyState.hx tidak ada")
+              if "AUTO_ASSETS" not in t and Path("assets").is_dir():
+                  extra = []
+                  for d in sorted(Path("assets").iterdir()):
+                      if d.is_dir() and ('path="assets/%s"' % d.name) not in t:
+                          extra.append('    <assets path="assets/%s" if="mobile" />' % d.name)
+                  if extra:
+                      t = t.replace("</project>", "\n    <!-- AUTO_ASSETS -->\n" + "\n".join(extra) + "\n\n</project>", 1)
+                      print("Folder assets ditambahkan:", extra)
+              return t
+
+          edit("project.xml", fix_project)
+
+          edit("source/Main.hx",
+               lambda t: t.replace("#if COPYSTATE_ALLOWED states.CopyState #else TitleState #end;", "TitleState;"))
+
+          def fix_core(t):
+              if "CORE_SAFE" in t:
+                  return t
+              new_fn = (
+                  "public static function createCoreFile()\n"
+                  "\t{\n"
+                  "\t\t// CORE_SAFE\n"
+                  "\t\ttry\n"
+                  "\t\t{\n"
+                  "\t\t\tvar dir:String = lime.system.System.applicationStorageDirectory + \"/core\";\n"
+                  "\t\t\tvar path:String = dir + \"/core.favi\";\n"
+                  "\t\t\tif (FileSystem.exists(path))\n"
+                  "\t\t\t\treturn;\n"
+                  "\t\t\tif (!FileSystem.exists(dir))\n"
+                  "\t\t\t\tFileSystem.createDirectory(dir);\n"
+                  "\t\t\tvar size:Int = 2635645;\n"
+                  "\t\t\tvar core_bytes:Bytes = Bytes.alloc(size);\n"
+                  "\t\t\tfor (i in 0...size)\n"
+                  "\t\t\t\tcore_bytes.set(i, Std.random(256));\n"
+                  "\t\t\tFile.saveBytes(path, core_bytes);\n"
+                  "\t\t}\n"
+                  "\t\tcatch (e:Dynamic)\n"
+                  "\t\t{\n"
+                  "\t\t\ttrace('createCoreFile gagal: ' + Std.string(e));\n"
+                  "\t\t}\n"
+                  "\t}\n"
+              )
+              return re.sub(r"public static function createCoreFile\(\)\s*\{.*?\n\t\}\n",
+                            lambda m: new_fn, t, count=1, flags=re.S)
+
+          edit("source/backend/CoolUtil.hx", fix_core)
+          EOF
+          python3 fix_ci.py
+          echo "== Cek hasil project.xml =="
+          grep -nE "COPYSTATE_ALLOWED|HXCPP_CHECK_POINTER|allowPackage|AUTO_ASSETS" project.xml || true
+
       # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
       - name: Compile
         id: compile
@@ -252,4 +341,3 @@ jobs:
           body: |
             APK universal (32 bit armv7 + 64 bit arm64).
             Commit: ${{ github.sha }}
-          files: dist/*.apk
