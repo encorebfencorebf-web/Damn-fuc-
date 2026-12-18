@@ -1,31 +1,19 @@
-name: Build Android (32+64 bit) and Release
+name: Debug Manifest (cepat)
 
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
-env:
-  HAXE_VERSION: 4.3.2
-
 jobs:
-  build:
-    name: Build APK universal (armv7 + arm64)
+  manifest:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Haxe
-        uses: krdlab/setup-haxe@v1
+      - uses: krdlab/setup-haxe@v1
         with:
-          haxe-version: ${{ env.HAXE_VERSION }}
+          haxe-version: 4.3.2
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -36,98 +24,32 @@ jobs:
           haxelib run hmm install --quiet
           haxelib install hscript-iris 1.1.3 --quiet
 
-          cat > cek_lib.py <<'EOF'
-          import glob, subprocess
-          import xml.etree.ElementTree as ET
-
-          files = [f for f in glob.glob('*.xml') if f.lower() == 'project.xml']
-          for lib in ET.parse(files[0]).getroot().iter('haxelib'):
-              name, ver = lib.get('name'), lib.get('version')
-              if not name:
-                  continue
-              if subprocess.run(['haxelib', 'libpath', name], capture_output=True).returncode == 0:
-                  continue
-              cmd = ['haxelib', 'install', name] + ([ver] if ver else [])
-              print('Install:', name, ver or '', flush=True)
-              subprocess.run(cmd + ['--quiet', '--skip-dependencies'])
-          EOF
-          python3 cek_lib.py
-
-      # hxcpp dari git harus di-compile dulu sebelum dipakai
       - name: Build hxcpp tools
         run: |
           HXCPP=$(haxelib libpath hxcpp)
           (cd "$HXCPP/tools/run" && haxe compile.hxml)
           (cd "$HXCPP/tools/hxcpp" && haxe compile.hxml)
 
-      - name: Configure Lime for Android
+      - name: Configure Lime
         run: |
           haxelib run lime config ANDROID_SDK $ANDROID_HOME
           haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
           haxelib run lime config JAVA_HOME $JAVA_HOME
           haxelib run lime config ANDROID_SETUP true
 
-      # Perbaikan kode otomatis sebelum compile
-      - name: Perbaiki kode
-        run: |
-          cat > fix_build.py <<'EOF'
-          import pathlib, re
+      # Hanya generate project Android, TANPA compile Haxe dan Gradle
+      - name: Lime update
+        run: haxelib run lime update android -armv7 -arm64 -final
 
-          # 1. import harus berada di atas semua deklarasi
-          f = pathlib.Path('source/substates/GameOverScreens.hx')
-          s = f.read_text(encoding='utf-8')
-          s = re.sub(r'^import lime\.ui\.Haptic;[ \t]*\n', '', s, flags=re.M)
-          assert 'import openfl.Lib;' in s, 'anchor import tidak ketemu'
-          s = s.replace('import openfl.Lib;', 'import openfl.Lib;\nimport lime.ui.Haptic;', 1)
-          # DiscordClient hanya untuk desktop
-          s = re.sub(r'^([ \t]*)DiscordClient\.shutdown\(\);',
-                     r'\1#if DISCORD_ALLOWED DiscordClient.shutdown(); #end', s, flags=re.M)
-          f.write_text(s, encoding='utf-8')
-
-          # 2. #end yang hilang setelah tombol A
-          f = pathlib.Path('source/states/editors/ChartingState.hx')
-          s = f.read_text(encoding='utf-8')
-          s, n = re.subn(r'(\n[ \t]*\})(\n[ \t]*\}\s*\n\s*strumLineNotes\.visible = quant\.visible)',
-                         r'\1\n\t\t\t#end\2', s)
-          print('ChartingState diperbaiki:', n)
-          f.write_text(s, encoding='utf-8')
-          EOF
-          python3 fix_build.py
-
-      - name: Cek if dan end
-        run: |
-          cat > cek_if.py <<'EOF'
-          import pathlib, re
-          skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
-          for f in pathlib.Path('source').rglob('*.hx'):
-              code = skip.sub('', f.read_text(errors='ignore'))
-              a = len(re.findall(r'#if\b', code))
-              b = len(re.findall(r'#end\b', code))
-              if a != b:
-                  print(f'{f}: #if={a} #end={b}')
-          EOF
-          python3 cek_if.py
-
-      # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
-      - name: Compile
-        run: haxelib run lime build android -armv7 -arm64 -final
-
-      # Jalan hanya kalau Compile gagal
-      - name: Debug AndroidManifest
-        if: failure()
+      - name: Periksa manifest
+        if: always()
         run: |
           M=export/release/android/bin/app/src/main/AndroidManifest.xml
-          echo "===== FILE MANIFEST YANG ADA ====="
-          find export -name "AndroidManifest.xml" 2>/dev/null
-
+          find export -name "AndroidManifest.xml"
           python3 - <<'EOF'
           import xml.dom.minidom, re
           p = "export/release/android/bin/app/src/main/AndroidManifest.xml"
-          try:
-              raw = open(p, "rb").read()
-          except Exception as e:
-              print("TIDAK BISA BACA FILE:", e)
-              raise SystemExit
+          raw = open(p, "rb").read()
           try:
               xml.dom.minidom.parseString(raw)
               print("XML valid")
@@ -136,47 +58,6 @@ jobs:
           txt = raw.decode("utf-8", errors="replace")
           for m in re.finditer(r"::[A-Za-z_.]+::", txt):
               print("PLACEHOLDER KOSONG:", m.group(0))
-          for i, line in enumerate(txt.splitlines(), 1):
-              if any(ord(c) < 32 and c not in "\t\r\n" for c in line):
-                  print(f"KARAKTER KONTROL di baris {i}")
-              if "\ufffd" in line:
-                  print(f"KARAKTER RUSAK di baris {i}")
           EOF
-
           echo "===== ISI MANIFEST ====="
-          cat -n "$M" || true
-
-      - name: Upload manifest (debug)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-manifest
-          path: export/release/android/bin/app/src/main/AndroidManifest.xml
-          if-no-files-found: ignore
-
-      - name: Locate APK
-        run: |
-          APK=$(find export -name "*.apk" | head -n 1)
-          if [ -z "$APK" ]; then
-            echo "APK tidak ditemukan"
-            exit 1
-          fi
-          mkdir -p dist
-          cp "$APK" dist/
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-universal-apk
-          path: dist/*.apk
-          if-no-files-found: error
-
-      - name: Create release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: Build ${{ github.run_number }}
-          body: |
-            APK universal (32 bit armv7 + 64 bit arm64).
-            Commit: ${{ github.sha }}
-          files: dist/*.apk
+          cat -n "$M"
