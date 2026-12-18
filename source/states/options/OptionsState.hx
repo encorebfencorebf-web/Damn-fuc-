@@ -57,6 +57,10 @@ class OptionsState extends MusicBeatState
 
 	public static var onPlayState:Bool = false;
 
+	#if (target.threaded)
+	var mutex:Mutex = new Mutex();
+	#end
+
 	override function create()
 	{
 		#if desktop

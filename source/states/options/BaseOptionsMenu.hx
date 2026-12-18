@@ -317,8 +317,6 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				}
 				else
 				{
-					leOption.setValue(!Controls.instance.controllerMode ? leOption.defaultKeys.keyboard : leOption.defaultKeys.gamepad);
-					updateBind(leOption);
 				}
 				leOption.change();
 				FlxG.sound.play(Paths.sound('cancelMenu'));

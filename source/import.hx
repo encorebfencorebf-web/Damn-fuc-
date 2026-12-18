@@ -175,6 +175,10 @@ import shaders.flixel.system.FlxShader;
 
 using StringTools;
 
+#if !desktop
+import backend.DiscordStub as DiscordClient;
+#end
+
 import backend.song.Section.SwagSection;
 import backend.song.Conductor;
 import backend.song.Song;

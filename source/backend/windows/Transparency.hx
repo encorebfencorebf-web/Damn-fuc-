@@ -33,5 +33,7 @@ class Transparency
 #else
 class Transparency
 {
+	static public function getWindowsTransparent(res:Int = 0) return res;
+	static public function getWindowsbackward(res:Int = 0) return res;
 }
 #end

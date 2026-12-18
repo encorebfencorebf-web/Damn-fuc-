@@ -487,10 +487,10 @@ class FAVIPauseSubState extends MusicBeatSubstate
 {
 	public static var colorSetup:Null<FlxColor> = FlxColor.WHITE;
 
+	public static var yourName:String = #if desktop Sys.environment()["USERNAME"] #else "Player" #end;
 	#if desktop
 	public static var getPropertyFromDesktop = Sys.getEnv(Sys.systemName() == "Windows" ? "UserProfile" : "HOME") + "\\Desktop";
-	public static var yourName = Sys.environment()["USERNAME"];
-    #end
+	#end
 
 	var bg:FlxSprite;
 	var bgOverlay:FlxSprite;

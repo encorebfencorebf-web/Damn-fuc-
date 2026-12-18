@@ -315,12 +315,12 @@ class PlayState extends MusicBeatState
 	public var opponentCameraOffset:Array<Float> = null;
 	public var girlfriendCameraOffset:Array<Float> = null;
 
-	#if DISCORD_ALLOWED
+	
 	// Discord RPC variables
 	var storyDifficultyText:String = "";
 	public static var detailsText:String = "";
 	var detailsPausedText:String = "";
-	#end
+
 
 	//Achievement shit
 	var keysPressed:Array<Int> = [];
