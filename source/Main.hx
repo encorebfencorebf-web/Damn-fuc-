@@ -69,6 +69,9 @@ class Main extends Sprite
 		Sys.setCwd(StorageUtil.getStorageDirectory());
 		#end
 		backend.CrashHandler.init();
+		backend.FileLog.init();
+		openfl.Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(openfl.events.UncaughtErrorEvent.UNCAUGHT_ERROR, backend.FileLog.onUncaught);
+		trace('Main.new selesai init');
 
 		#if windows
 		@:functionCode("
