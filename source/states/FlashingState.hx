@@ -28,7 +28,6 @@ class FlashingState extends MusicBeatState
 
 		for (i in [fog, bg, sign, warnText, vignette])
 			add(i);
-		#end
 
 		#if mobile
 		addTouchPad("NONE", "A_B");
