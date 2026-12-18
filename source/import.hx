@@ -1,3 +1,4 @@
+//IMPORT_GUARD_FIXED
 #if !macro
 /**
  * ## This file acts as a global import of all the classes you want to utilize on everything in the code!
@@ -173,7 +174,6 @@ import shaders.flixel.system.FlxShader;
 #end
 
 using StringTools;
-#end
 
 import backend.song.Section.SwagSection;
 import backend.song.Conductor;
@@ -193,4 +193,6 @@ import gameObjects.ui.notes.StrumNote;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
+#end
+
 #end
