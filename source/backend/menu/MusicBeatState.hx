@@ -101,13 +101,6 @@ class MusicBeatState extends FlxState
 		}
 	}
 
-	override function destroy()
-	{
-		removeTouchPad();
-		removeMobileControls();
-		
-		super.destroy();
-	}
 
 	public var variables:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public static function getVariables()
@@ -220,7 +213,7 @@ class MusicBeatState extends FlxState
 
 		Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 		Lib.application.window.onClose.add(function() {
-			DiscordClient.shutdown();
+			#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		});
 	}
 
@@ -287,6 +280,8 @@ class MusicBeatState extends FlxState
 	}
 
 	override function destroy():Void {
+        removeTouchPad();
+        removeMobileControls();
         super.destroy();
         
         cleanupMemory(/*true*/);

@@ -41,7 +41,7 @@ class AppIcon {
 #else
 class AppIcon
 {
-	public static var icon:Image;
+	public static var icon:Dynamic;
 	public static function changeIcon(name:String) {  }
 }
 #end
