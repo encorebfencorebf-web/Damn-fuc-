@@ -165,12 +165,16 @@ class FlxRuntimeShader extends FlxShader
 	static final PRAGMA_PRECISION:String = "#pragma precision";
 	static final PRAGMA_VERSION:String = "#pragma version";
 
+	// ANDROID FIX: "uniform float x = 0.0;" ditolak GLSL ES -> buang nilai awal
+	static final UNIFORM_INIT:EReg = ~/(uniform\s+[A-Za-z0-9_]+\s+[A-Za-z0-9_]+)\s*=\s*[^;]+;/g;
+
 	// ANDROID FIX: "float x = 1;" ditolak GLSL ES, harus "1.0"
 	static final INT_AS_FLOAT:EReg = ~/(float\s+[A-Za-z0-9_]+\s*=\s*)(-?[0-9]+)(\s*;)/g;
 
 	static function fixGlslEs(src:String):String
 	{
-		return INT_AS_FLOAT.replace(src, "$1$2.0$3");
+		var s = UNIFORM_INIT.replace(src, "$1;");
+		return INT_AS_FLOAT.replace(s, "$1$2.0$3");
 	}
 
 	private var _glslVersion:Int;
