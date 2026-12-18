@@ -47,7 +47,7 @@ class Init extends FlxState
         FlxG.sound.soundTray.silent = true; // removes that annoying ass "BEEP" sound when you change the volume
 
         #if DISCORD_ALLOWED
-		DiscordClient.prepare();
+		#if DISCORD_ALLOWED DiscordClient.prepare(); #end
 		#end
 
         FlxG.mouse.visible = true;

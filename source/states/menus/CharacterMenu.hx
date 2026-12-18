@@ -192,9 +192,9 @@ class CharacterMenu extends MusicBeatState
 
         #if DISCORD_RPC
         #if DEV_BUILD
-        DiscordClient.changePresence('???????? ??????', 'Stop checking here for leaks fool.', 'icon', 'mouse');
+        #if DISCORD_ALLOWED DiscordClient.changePresence('???????? ??????', 'Stop checking here for leaks fool.', 'icon', 'mouse'); #end
         #else
-        DiscordClient.changePresence('Character Gallery', 'Checking ${charArray[curSelected][0]}', 'icon', 'mouse');
+        #if DISCORD_ALLOWED DiscordClient.changePresence('Character Gallery', 'Checking ${charArray[curSelected][0]}', 'icon', 'mouse'); #end
         #end
         #end
     }

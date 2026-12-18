@@ -116,7 +116,6 @@ class VisualsUISubState extends BaseOptionsMenu
 			'bool',
 			false);
 		addOption(option);
-		#end
 
 		#if desktop
 		var option:Option = new Option('Discord Rich Presence',

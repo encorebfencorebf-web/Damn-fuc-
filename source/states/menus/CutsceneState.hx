@@ -27,7 +27,7 @@ class CutsceneState extends MusicBeatState
     override function create()
     { 
         #if desktop
-		DiscordClient.changePresence('Cutscene Gallery', 'Browsing...', 'icon', 'mouse');
+		#if DISCORD_ALLOWED DiscordClient.changePresence('Cutscene Gallery', 'Browsing...', 'icon', 'mouse'); #end
 		#end
 
         openfl.Lib.application.window.title = "Funkin.avi - Cutscene Gallery";

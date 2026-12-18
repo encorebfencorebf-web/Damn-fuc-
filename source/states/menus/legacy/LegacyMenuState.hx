@@ -149,7 +149,7 @@ class LegacyMenuState extends MusicBeatState
 
 		AppIcon.changeIcon("legacyIcon");
 		#if desktop
-		DiscordClient.changePresence('Main Menu', 'Browsing...', 'icon', 'mouse');
+		#if DISCORD_ALLOWED DiscordClient.changePresence('Main Menu', 'Browsing...', 'icon', 'mouse'); #end
 		#end
 		openfl.Lib.application.window.title = "Funkin.avi - " + windowShit[FlxG.random.int(0, windowShit.length - 1)];
 		if (openfl.Lib.application.window.title.contains('10 Seconds before I shut your fucking game again >:('))

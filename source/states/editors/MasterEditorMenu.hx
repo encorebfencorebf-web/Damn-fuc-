@@ -22,7 +22,7 @@ class MasterEditorMenu extends MusicBeatState
 		FlxG.camera.bgColor = FlxColor.BLACK;
 		#if desktop
 		// Updating Discord Rich Presence
-		DiscordClient.changePresence("Editors Main Menu", null, "icon");
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Editors Main Menu", null, "icon"); #end
 		#end
 
 		AppIcon.changeIcon("debugicon");

@@ -258,7 +258,7 @@ class ClientPrefs {
 
 		/*
 		#if DISCORD_ALLOWED
-		DiscordClient.check();
+		#if DISCORD_ALLOWED DiscordClient.check(); #end
 		#end
 		*/
 

@@ -29,6 +29,8 @@ class MusicPlayer extends FlxGroup
 
 	var wasPlaying:Bool;
 
+	public var playbackRate:Float = 1;
+
 	public function new(instance:FreeplayState)
 	{
 		super();
@@ -238,6 +240,13 @@ class MusicPlayer extends FlxGroup
 			updateTimeTxt();
 		}
 		#end
+	}
+
+	function setPlaybackRate()
+	{
+		FlxG.sound.music.pitch = playbackRate;
+		if (FreeplayState.vocals != null) FreeplayState.vocals.pitch = playbackRate;
+		if (FreeplayState.vocalsOpp != null) FreeplayState.vocalsOpp.pitch = playbackRate;
 	}
 
 	function setVocalsTime(time:Float)

@@ -60,7 +60,7 @@ class OptionsState extends MusicBeatState
 	override function create()
 	{
 		#if desktop
-		DiscordClient.changePresence("Options Menu", "Changing settings...", "icon", "gear");
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Options Menu", "Changing settings...", "icon", "gear"); #end
 		#end
 
 		FlxG.stage.window.title = "Funkin.avi - Settings";

@@ -53,7 +53,7 @@ class NotesSubState extends MusicBeatSubstate
 		super();
 		
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Note Colors Menu", null);
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Note Colors Menu", null); #end
 		#end
 
 		if(PlayState.isGreyscale)

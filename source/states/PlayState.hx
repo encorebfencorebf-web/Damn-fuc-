@@ -1557,7 +1557,7 @@ class PlayState extends MusicBeatState
 	
 				openSubState(new gameObjects.ui.customEditorUI.Prompt('Are you sure you want to quit?\n\nYou will lose your unsaved progress.', 0, function(){
 					System.exit(0);
-					DiscordClient.shutdown();
+					#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 				}, function(){
 					persistentUpdate = true;
 					persistentDraw = true;
@@ -2455,7 +2455,7 @@ class PlayState extends MusicBeatState
 
 			openSubState(new gameObjects.ui.customEditorUI.Prompt('Are you sure you want to quit?\n\nYour data will still save if you do.', 0, function(){
 				System.exit(0);
-				DiscordClient.shutdown();
+				#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 			}, function(){
 				persistentUpdate = true;
 				persistentDraw = true;
@@ -3476,8 +3476,8 @@ class PlayState extends MusicBeatState
 		chartingMode = true;
 
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Chart Editor", null, null, true);
-		DiscordClient.resetClientID();
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Chart Editor", null, null, true); #end
+		#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 		#end
 
 		MusicBeatState.switchState(new ChartingState());
@@ -3543,7 +3543,7 @@ class PlayState extends MusicBeatState
 
 				Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 				Lib.application.window.onClose.add(function() {
-					DiscordClient.shutdown();
+					#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 				});
 
 				if (FreeplayState.freeplayMenuList != 3)
@@ -4797,7 +4797,7 @@ class PlayState extends MusicBeatState
 
 		Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 		Lib.application.window.onClose.add(function() {
-			DiscordClient.shutdown();
+			#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		});
 
 		timeBar.visible = false;

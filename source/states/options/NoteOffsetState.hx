@@ -45,7 +45,7 @@ class NoteOffsetState extends MusicBeatState
 	override public function create()
 	{
 		#if DISCORD_ALLOWED
-		DiscordClient.changePresence("Note Offset Menu", "Changing settings...", "icon", "gear");
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Note Offset Menu", "Changing settings...", "icon", "gear"); #end
 		#end
 
 		// Cameras

@@ -1238,7 +1238,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	inline function updatePresence() {
 		#if DISCORD_ALLOWED
 		// Updating Discord Rich Presence
-		DiscordClient.changePresence("Character Editor", "[CLASSIFIED]", "icon");
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Character Editor", "[CLASSIFIED]", "icon"); #end
 		#end
 		Application.current.window.title = "Funkin.avi - Character Editor - Creating Character File of: " + _char;
 	}

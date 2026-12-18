@@ -53,7 +53,7 @@ class GeneralMenu extends MusicBeatState {
 
         #if desktop
 		// Updating Discord Rich Presence
-		DiscordClient.changePresence("Freeplay Menu", "Choosing Category...", 'icon', 'disc-player');
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Freeplay Menu", "Choosing Category...", 'icon', 'disc-player'); #end
 		#end
 
 		Application.current.window.title = "Funkin.avi - Freeplay: Category Menu";

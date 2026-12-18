@@ -49,7 +49,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 		Lib.application.window.onClose.add(function() {
-			DiscordClient.shutdown();
+			#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		});
 
 		lime.app.Application.current.window.title += " - {Paused}";
@@ -305,7 +305,7 @@ class PauseSubState extends MusicBeatSubstate
 				case "Exit to menu":
 					Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 					Lib.application.window.onClose.add(function() {
-						DiscordClient.shutdown();
+						#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 					});
 					PlayState.deathCounter = 0;
 					PlayState.seenCutscene = false;
@@ -369,7 +369,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 		Lib.application.window.onClose.add(function() {
-			DiscordClient.shutdown();
+			#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		});
 
 		var songName:Array<String> = ['Dont Cross', "Dont-Cross", "dont cross", "dont-cross"];
@@ -535,7 +535,7 @@ class FAVIPauseSubState extends MusicBeatSubstate
 
 			Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 			Lib.application.window.onClose.add(function() {
-				DiscordClient.shutdown();
+				#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 			});
 		
 			menuItems = itemStack;
@@ -785,7 +785,7 @@ class FAVIPauseSubState extends MusicBeatSubstate
 							PlayState.seenCutscene = false;
 							Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 							Lib.application.window.onClose.add(function() {
-								DiscordClient.shutdown();
+								#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 							});
 							PlayState.changedDifficulty = false;
 							PlayState.chartingMode = false;
@@ -873,7 +873,7 @@ class FAVIPauseSubState extends MusicBeatSubstate
 				PlayState.instance.opponentVocals.volume = 0;
 				Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 				Lib.application.window.onClose.add(function() {
-					DiscordClient.shutdown();
+					#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 				});
 		
 				var random:Int = FlxG.random.int(1, 11);
@@ -1048,7 +1048,7 @@ class PauseManiaSubstate extends MusicBeatSubstate
 
 			Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 			Lib.application.window.onClose.add(function() {
-				DiscordClient.shutdown();
+				#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 			});
 		
 			menuItems = itemStack;
@@ -1201,7 +1201,7 @@ class PauseManiaSubstate extends MusicBeatSubstate
 								{
 									Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 									Lib.application.window.onClose.add(function() {
-										DiscordClient.shutdown();
+										#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 									});
 									PlayState.changedDifficulty = false;
 									PlayState.chartingMode = false;
@@ -1244,7 +1244,7 @@ class PauseManiaSubstate extends MusicBeatSubstate
 					PlayState.instance.opponentVocals.volume = 0;
 					Lib.application.window.onClose.removeAll(); // goes back to normal hopefully
 					Lib.application.window.onClose.add(function() {
-						DiscordClient.shutdown();
+						#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 					});
 
 					if(noTrans)

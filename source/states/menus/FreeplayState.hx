@@ -68,7 +68,7 @@ class FreeplayState extends MusicBeatState
 		lime.app.Application.current.window.title = "Funkin.avi - Freeplay: Setting Up Category...";
 		#if desktop
 		// Updating Discord Rich Presence
-		DiscordClient.changePresence("Freeplay Menu", "Loading Category...", "icon", "disc-player");
+		#if DISCORD_ALLOWED DiscordClient.changePresence("Freeplay Menu", "Loading Category...", "icon", "disc-player"); #end
 		#end
 
 		switch (freeplayMenuList)

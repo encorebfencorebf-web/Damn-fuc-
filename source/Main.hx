@@ -146,7 +146,7 @@ class Main extends Sprite
 		#end
 
 		#if DISCORD_ALLOWED
-		DiscordClient.prepare();
+		#if DISCORD_ALLOWED DiscordClient.prepare(); #end
 		#end
 
 		#if android
@@ -222,7 +222,7 @@ class Main extends Sprite
 
 		Application.current.window.alert(errMsg, "Error!");
 		#if DISCORD_ALLOWED
-		DiscordClient.shutdown();
+		#if DISCORD_ALLOWED DiscordClient.shutdown(); #end
 		#end
 		Sys.exit(1);
 	}

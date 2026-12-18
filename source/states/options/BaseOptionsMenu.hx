@@ -45,7 +45,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		if(rpcTitle == null) rpcTitle = 'Options Menu';
 		
 		#if desktop
-		DiscordClient.changePresence(rpcTitle, "Changing settings...", "icon", "gear");
+		#if DISCORD_ALLOWED DiscordClient.changePresence(rpcTitle, "Changing settings...", "icon", "gear"); #end
 		#end
 		
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('Funkin_avi/options/background'));
