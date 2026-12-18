@@ -67,6 +67,47 @@ jobs:
           haxelib run lime config JAVA_HOME $JAVA_HOME
           haxelib run lime config ANDROID_SETUP true
 
+      # Perbaikan kode otomatis sebelum compile
+      - name: Perbaiki kode
+        run: |
+          cat > fix_build.py <<'EOF'
+          import pathlib, re
+
+          # 1. import harus berada di atas semua deklarasi
+          f = pathlib.Path('source/substates/GameOverScreens.hx')
+          s = f.read_text(encoding='utf-8')
+          s = re.sub(r'^import lime\.ui\.Haptic;[ \t]*\n', '', s, flags=re.M)
+          assert 'import openfl.Lib;' in s, 'anchor import tidak ketemu'
+          s = s.replace('import openfl.Lib;', 'import openfl.Lib;\nimport lime.ui.Haptic;', 1)
+          # DiscordClient hanya untuk desktop
+          s = re.sub(r'^([ \t]*)DiscordClient\.shutdown\(\);',
+                     r'\1#if DISCORD_ALLOWED DiscordClient.shutdown(); #end', s, flags=re.M)
+          f.write_text(s, encoding='utf-8')
+
+          # 2. #end yang hilang setelah tombol A
+          f = pathlib.Path('source/states/editors/ChartingState.hx')
+          s = f.read_text(encoding='utf-8')
+          s, n = re.subn(r'(\n[ \t]*\})(\n[ \t]*\}\s*\n\s*strumLineNotes\.visible = quant\.visible)',
+                         r'\1\n\t\t\t#end\2', s)
+          print('ChartingState diperbaiki:', n)
+          f.write_text(s, encoding='utf-8')
+          EOF
+          python3 fix_build.py
+
+      - name: Cek if dan end
+        run: |
+          cat > cek_if.py <<'EOF'
+          import pathlib, re
+          skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+          for f in pathlib.Path('source').rglob('*.hx'):
+              code = skip.sub('', f.read_text(errors='ignore'))
+              a = len(re.findall(r'#if\b', code))
+              b = len(re.findall(r'#end\b', code))
+              if a != b:
+                  print(f'{f}: #if={a} #end={b}')
+          EOF
+          python3 cek_if.py
+
       # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
       - name: Compile
         run: haxelib run lime build android -armv7 -arm64 -final
