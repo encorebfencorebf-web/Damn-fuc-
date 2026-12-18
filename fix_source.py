@@ -1,37 +1,80 @@
 import re, subprocess, sys
 from pathlib import Path
 
-FIXES = [
-    # PlayState: hapus } ganda sebelum strumsBlocked
-    ("source/states/PlayState.hx",
-     r"(\n\t\}\n)\t\}(\s*\n\s*public var strumsBlocked)",
-     r"\1\2"),
-    # EditorPlayState: hapus } ekstra sebelum onKeyPress
-    ("source/states/editors/EditorPlayState.hx",
-     r"(\t\t\}\);\n)\t\t\}(\n\t\}\s*\n\s*private function onKeyPress)",
-     r"\1\2"),
-    # GameplaySettingsSubState: hapus } yang menutup class terlalu awal
-    ("source/states/options/GameplaySettingsSubState.hx",
-     r"(\t\}\n)\}(\s*\n\s*function onChangeVibration)",
-     r"\1\2"),
-]
+changed = set()
 
-changed = []
-for path, pattern, repl in FIXES:
+def edit(path, fn):
     p = Path(path)
     if not p.exists():
         print(f"SKIP (tidak ada): {path}")
-        continue
-    text = p.read_text(encoding="utf-8")
-    new, n = re.subn(pattern, repl, text, count=1)
-    if n:
+        return
+    old = p.read_text(encoding="utf-8")
+    new = fn(old)
+    if new != old:
         p.write_text(new, encoding="utf-8")
-        changed.append(path)
+        changed.add(path)
         print(f"FIXED: {path}")
     else:
-        print(f"Tidak cocok / sudah benar: {path}")
+        print(f"Tidak berubah: {path}")
+
+def rx(pattern, repl):
+    return lambda t: re.sub(pattern, repl, t, count=1)
+
+# 1-3. Kurung kurawal berlebih (sudah pernah dijalankan)
+edit("source/states/PlayState.hx",
+     rx(r"(\n\t\}\n)\t\}(\s*\n\s*public var strumsBlocked)", r"\1\2"))
+edit("source/states/editors/EditorPlayState.hx",
+     rx(r"(\t\t\}\);\n)\t\t\}(\n\t\}\s*\n\s*private function onKeyPress)", r"\1\2"))
+edit("source/states/options/GameplaySettingsSubState.hx",
+     rx(r"(\t\}\n)\}(\s*\n\s*function onChangeVibration)", r"\1\2"))
+
+# 4. MusicPlayer: #else menggantung
+def fix_music(t):
+    lines = t.split("\n")
+    n_if = sum(1 for l in lines if l.strip().startswith("#if"))
+    n_end = sum(1 for l in lines if l.strip().startswith("#end"))
+    out, depth = [], 0
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith("#if"):
+            depth += 1
+        elif s.startswith("#end"):
+            depth -= 1
+        elif s == "#else":
+            nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
+            if nxt == "}":
+                if depth <= 0:
+                    continue  # #else tanpa #if: hapus
+                if n_if > n_end:
+                    out.append(l)
+                    out.append(l[:len(l) - len(l.lstrip())] + "#end")
+                    depth -= 1
+                    continue
+        out.append(l)
+    return "\n".join(out)
+
+edit("source/gameObjects/ui/MusicPlayer.hx", fix_music)
+
+# 5. project.xml: macro flash dipindah ke paling atas, include('my.pack') dihapus
+def fix_xml(t):
+    t = re.sub(r"[ \t]*<haxeflag name=\"--macro\" value=\"(allowPackage\('flash'\)|include\('my\.pack'\))\" />[ \t]*\n", "", t)
+    flag = ("\n\t<!-- Macro fix: harus paling atas -->\n"
+            "\t<haxeflag name=\"--macro\" value=\"allowPackage('flash')\" />\n")
+    return re.sub(r"(<app [^>]*?/>)", lambda m: m.group(1) + flag, t, count=1)
+
+edit("project.xml", fix_xml)
+
+# 6. Laporan #if / #end yang tidak seimbang (hanya info, tidak mengubah file)
+skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+print("\n== Cek #if / #end ==")
+for f in Path("source").rglob("*.hx"):
+    code = skip.sub("", f.read_text(errors="ignore"))
+    a = len(re.findall(r"#if\b", code))
+    b = len(re.findall(r"#end\b", code))
+    if a != b:
+        print(f"TIDAK SEIMBANG: {f} (#if={a}, #end={b})")
 
 if "--push" in sys.argv and changed:
-    subprocess.run(["git", "add", *changed], check=True)
-    subprocess.run(["git", "commit", "-m", "Fix kurung kurawal berlebih"], check=True)
+    subprocess.run(["git", "add", *sorted(changed)], check=True)
+    subprocess.run(["git", "commit", "-m", "Fix source: macro flash, #else, kurung"], check=True)
     subprocess.run(["git", "push"], check=True)
