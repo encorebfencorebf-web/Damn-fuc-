@@ -163,3 +163,4 @@ class GameplaySettingsSubState extends BaseOptionsMenu
 			Haptic.vibrate(0, 500);
 		}
 	}
+}
