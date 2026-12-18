@@ -126,6 +126,7 @@ class Init extends FlxState
 		FlxG.mouse.visible = true;
 
 		var curState:Class<FlxState> = Main.initialState;
+		var isCopy:Bool = false;
 
 		if (!GameData.hasSeenWarning)
 			curState = FlashingState;
@@ -136,6 +137,7 @@ class Init extends FlxState
 		{
 			backend.FileLog.write('INIT: folder assets tidak ada, menuju CopyState');
 			curState = states.CopyState;
+			isCopy = true;
 		}
 		#end
 
@@ -144,7 +146,7 @@ class Init extends FlxState
 
 		try
 		{
-			if (FlxG.random.bool(8) && curState != cast states.CopyState)
+			if (!isCopy && FlxG.random.bool(8))
 				FlxG.switchState(new states.menus.SuperDuperMegaSecretTitleScreen());
 			else
 				FlxG.switchState(Type.createInstance(curState, []));
