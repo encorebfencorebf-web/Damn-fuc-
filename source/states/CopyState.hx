@@ -1,25 +1,3 @@
-/*
- * Copyright (C) 2024 Mobile Porting Team
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
-
 package states;
 
 #if COPYSTATE_ALLOWED
@@ -31,10 +9,12 @@ import openfl.utils.ByteArray;
 import haxe.io.Path;
 import flixel.ui.FlxBar;
 import flixel.ui.FlxBar.FlxBarFillDirection;
+import sys.FileSystem;
+import sys.io.File;
 
 /**
- * ...
- * @author: Karim Akra
+ * Menyalin assets dari APK ke penyimpanan.
+ * Tidak memakai Paths.image/Paths.font karena assets belum ada saat state ini berjalan.
  */
 class CopyState extends MusicBeatState
 {
@@ -44,7 +24,6 @@ class CopyState extends MusicBeatState
 	public static var locatedFiles:Array<String> = [];
 	public static var maxLoopTimes:Int = 0;
 
-	public var loadingImage:FlxSprite;
 	public var loadingBar:FlxBar;
 	public var loadedText:FlxText;
 	public var copyLoop:FlxAsyncLoop;
@@ -60,30 +39,29 @@ class CopyState extends MusicBeatState
 		locatedFiles = [];
 		maxLoopTimes = 0;
 		checkExistingFiles();
+
+		backend.FileLog.write('CopyState: file yang perlu disalin = ' + maxLoopTimes);
+
 		if (maxLoopTimes <= 0)
 		{
 			MusicBeatState.switchState(new TitleState());
 			return;
 		}
 
-		CoolUtil.showPopUp("Seems like you have some missing files that are necessary to run the game\nPress OK to begin the copy process", "Notice!");
-
 		shouldCopy = true;
 
-		add(new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, 0xffcaff4d));
+		add(new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, 0xFF101010));
 
-		loadingImage = new FlxSprite(0, 0, Paths.image('funkay'));
-		loadingImage.setGraphicSize(0, FlxG.height);
-		loadingImage.updateHitbox();
-		loadingImage.screenCenter();
-		add(loadingImage);
+		var title:FlxText = new FlxText(0, FlxG.height * 0.35, FlxG.width, 'Menyalin file game...\nJangan tutup aplikasi', 32);
+		title.alignment = CENTER;
+		add(title);
 
 		loadingBar = new FlxBar(0, FlxG.height - 26, FlxBarFillDirection.LEFT_TO_RIGHT, FlxG.width, 26);
 		loadingBar.setRange(0, maxLoopTimes);
 		add(loadingBar);
 
-		loadedText = new FlxText(loadingBar.x, loadingBar.y + 4, FlxG.width, '', 16);
-		loadedText.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER);
+		loadedText = new FlxText(loadingBar.x, loadingBar.y - 40, FlxG.width, '', 24);
+		loadedText.alignment = CENTER;
 		add(loadedText);
 
 		var ticks:Int = 15;
@@ -104,21 +82,25 @@ class CopyState extends MusicBeatState
 			loadingBar.percent = loopTimes / maxLoopTimes * 100;
 			if (copyLoop.finished && canUpdate)
 			{
+				canUpdate = false;
 				if (failedFiles.length > 0)
 				{
-					CoolUtil.showPopUp(failedFiles.join('\n'), 'Failed To Copy ${failedFiles.length} File.');
-					if (!FileSystem.exists('logs'))
-						FileSystem.createDirectory('logs');
-					File.saveContent('logs/' + Date.now().toString().replace(' ', '-').replace(':', "'") + '-CopyState' + '.txt', failedFilesStack.join('\n'));
+					backend.FileLog.write('CopyState: ' + failedFiles.length + ' file gagal disalin');
+					for (f in failedFilesStack)
+						backend.FileLog.write('  ' + f);
+					try
+					{
+						if (!FileSystem.exists('logs'))
+							FileSystem.createDirectory('logs');
+						File.saveContent('logs/' + Date.now().toString().replace(' ', '-').replace(':', "'") + '-CopyState.txt', failedFilesStack.join('\n'));
+					}
+					catch (e:Dynamic) {}
 				}
-				canUpdate = false;
-				FlxG.sound.play(Paths.sound('confirmMenu')).onComplete = () ->
-				{
-					MusicBeatState.switchState(new TitleState());
-				};
+				backend.FileLog.write('CopyState: selesai');
+				MusicBeatState.switchState(new TitleState());
 			}
 
-			if (loopTimes == maxLoopTimes)
+			if (loopTimes >= maxLoopTimes)
 				loadedText.text = "Completed!";
 			else
 				loadedText.text = '$loopTimes/$maxLoopTimes';
@@ -133,21 +115,23 @@ class CopyState extends MusicBeatState
 		if (!FileSystem.exists(file))
 		{
 			var directory = Path.directory(file);
-			if (!FileSystem.exists(directory))
-				FileSystem.createDirectory(directory);
 			try
 			{
-				if (OpenFLAssets.exists(getFile(file)))
+				if (directory != '' && !FileSystem.exists(directory))
+					FileSystem.createDirectory(directory);
+
+				var internal:String = getFile(file);
+				if (OpenFLAssets.exists(internal))
 				{
-					if (textFilesExtensions.contains(Path.extension(file)))
+					if (textFilesExtensions.contains(Path.extension(file).toLowerCase()))
 						createContentFromInternal(file);
 					else
-						File.saveBytes(file, getFileBytes(getFile(file)));
+						File.saveBytes(file, OpenFLAssets.getBytes(internal));
 				}
 				else
 				{
-					failedFiles.push(getFile(file) + " (File Dosen't Exist)");
-					failedFilesStack.push('Asset ${getFile(file)} does not exist.');
+					failedFiles.push(internal + " (File Doesn't Exist)");
+					failedFilesStack.push('Asset $internal does not exist.');
 				}
 			}
 			catch (e:haxe.Exception)
@@ -160,32 +144,20 @@ class CopyState extends MusicBeatState
 
 	public function createContentFromInternal(file:String)
 	{
-		var fileName = Path.withoutDirectory(file);
 		var directory = Path.directory(file);
 		try
 		{
 			var fileData:String = OpenFLAssets.getText(getFile(file));
 			if (fileData == null)
 				fileData = '';
-			if (!FileSystem.exists(directory))
+			if (directory != '' && !FileSystem.exists(directory))
 				FileSystem.createDirectory(directory);
-			File.saveContent(Path.join([directory, fileName]), fileData);
+			File.saveContent(file, fileData);
 		}
 		catch (e:haxe.Exception)
 		{
 			failedFiles.push('${getFile(file)} (${e.message})');
 			failedFilesStack.push('${getFile(file)} (${e.stack})');
-		}
-	}
-
-	public function getFileBytes(file:String):ByteArray
-	{
-		switch (Path.extension(file).toLowerCase())
-		{
-			case 'otf' | 'ttf':
-				return ByteArray.fromFile(file);
-			default:
-				return OpenFLAssets.getBytes(file);
 		}
 	}
 
@@ -208,7 +180,7 @@ class CopyState extends MusicBeatState
 	{
 		locatedFiles = OpenFLAssets.list();
 
-		// removes unwanted assets
+		// hanya assets/ dan mods/
 		var assets = locatedFiles.filter(folder -> folder.startsWith('assets/'));
 		var mods = locatedFiles.filter(folder -> folder.startsWith('mods/'));
 		locatedFiles = assets.concat(mods);
@@ -221,7 +193,7 @@ class CopyState extends MusicBeatState
 			if (filesToRemove.contains(file))
 				continue;
 
-			if(file.endsWith(IGNORE_FOLDER_FILE_NAME) && !directoriesToIgnore.contains(Path.directory(file)))
+			if (file.endsWith(IGNORE_FOLDER_FILE_NAME) && !directoriesToIgnore.contains(Path.directory(file)))
 				directoriesToIgnore.push(Path.directory(file));
 
 			if (directoriesToIgnore.length > 0)
