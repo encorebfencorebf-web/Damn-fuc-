@@ -1,89 +1,66 @@
-name: Release Action
-on: workflow_dispatch
+name: Lihat Error
 
-permissions: write-all
-
-env:
-  PROJECT_NAME: PsychEngine
+on:
+  workflow_dispatch:
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    strategy:
-      matrix:
-        include:
-          - name: Windows x64
-            os: windows-2022
-            buildArgs: "windows -final -X64 -D HXCPP_X64"
-            artifactName: Windows x64
-            artifactPath: export\release\windows\bin\*
-          - name: Windows x32
-            os: windows-2022
-            buildArgs: "windows -final -X32 -D HXCPP_X32 -D 32bits"
-            artifactName: Windows x32
-            artifactPath: export\32bit\windows\bin\*
-          - name: Linux
-            os: ubuntu-22.04
-            buildArgs: "linux -final"
-            artifactName: Linux
-            artifactPath: export/release/linux/bin/*
-          - name: MacOS
-            os: macos-15
-            buildArgs: "mac -final"
-            artifactName: MacOS
-            artifactPath: export/release/macos/bin/*
-          - name: Android x64
-            os: macos-15
-            buildArgs: "android -final -ONLY_ARM64"
-            artifactName: Android x64
-            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
-          - name: Android x32
-            os: macos-15
-            buildArgs: "android -final -ONLY_ARMV7"
-            artifactName: Android x32
-            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
-          - name: iOS
-            os: macos-15
-            buildArgs: "ios -final -nosign"
-            artifactName: iOS
-            artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
-    uses: ./.github/workflows/build.yml
-    with:
-        name: ${{ matrix.name }}
-        os: ${{ matrix.os }}
-        buildArgs: ${{ matrix.buildArgs }}
-        artifactName: ${{ matrix.artifactName }}
-        artifactPath: ${{ matrix.artifactPath }}
-
-  Releaser:
-    needs: [build]
+  lihat:
     runs-on: ubuntu-latest
-    permissions: write-all
     steps:
-      - name: Download all workflow run artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
 
-      - name: Zip Artifacts
+      - name: Ambil potongan kode bermasalah
         run: |
-           zip -r Windows x64.zip Windows x64/
-           zip -r Windows x32.zip Windows x32/
-           zip -r Linux.zip Linux/
-           zip -r MacOS.zip MacOS/
-           zip -r Android x64.zip Android x64/
-           zip -r Android x32.zip Android x32/
-           zip -r iOS.zip iOS/
+          cat > lihat.py <<'PY'
+          import pathlib, re
+          import fix_source as fs
 
-      - name: Publish The Release
-        uses: softprops/action-gh-release@v2
+          FUNC = re.compile(r'^\t(?!\t)(?:(?:override|public|private|static|inline|dynamic)\s+)*function\b')
+          files = '''gameObjects/ui/MusicPlayer.hx states/FlashingState.hx states/PlayState.hx
+          states/editors/EditorPlayState.hx states/menus/StoryMenuState.hx
+          states/options/GameplaySettingsSubState.hx states/options/VisualsUISubState.hx'''.split()
+
+          def depths(code):
+              d, stack, out = 0, [], []
+              for line in code.split('\n'):
+                  out.append(d)
+                  for t in fs.TOKEN.findall(line):
+                      if t == '#if': stack.append([d, None])
+                      elif t in ('#else', '#elseif') and stack:
+                          if stack[-1][1] is None: stack[-1][1] = d
+                          d = stack[-1][0]
+                      elif t == '#end' and stack:
+                          first = stack.pop()[1]
+                          if first is not None: d = first
+                      elif t == '{': d += 1
+                      elif t == '}': d -= 1
+              return out
+
+          out = []
+          for name in files:
+              s = pathlib.Path('source', name).read_text(errors='replace')
+              lines, code = s.split('\n'), fs.mask(s).split('\n')
+              ranges = [(n - 15, n + 10) for n, m in fs.analyze(s)[0] if 'tanpa #if' in m]
+              funcs = [i for i, c in enumerate(code) if FUNC.match(c)]
+              dp = depths(fs.mask(s))
+              for k, i in enumerate(funcs):
+                  if dp[i] != 1:
+                      start = funcs[k - 1] + 1 if k else 1
+                      ranges.append((max(start, i - 120), i + 3))
+                      break
+              out.append(f'\n===== {name} =====')
+              if not ranges:
+                  out.append('(tidak ada potongan yang mencurigakan)')
+              for a, b in ranges:
+                  out += [f'{n}: {lines[n-1]}' for n in range(max(a, 1), min(b, len(lines)) + 1)]
+                  out.append('---')
+          text = '\n'.join(out)
+          pathlib.Path('konteks.txt').write_text(text)
+          print(text)
+          PY
+          python3 lihat.py
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: "Template"
-          tag_name: "0.7.3"
-          make_latest: false
-          files: |
-            Windows x64.zip
-            Windows x32.zip
-            Linux.zip
-            MacOS.zip
-            Android x64.zip
-            Android x32.zip
-            iOS.zip
+          name: konteks
+          path: konteks.txt
