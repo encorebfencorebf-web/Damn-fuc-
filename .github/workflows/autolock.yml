@@ -1,18 +1,19 @@
-name: Lock Closed Issues
-on: workflow_dispatch
+name: Perbaiki Source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
-  lock-closed-issues:
+  fix:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@main
+      - uses: actions/checkout@v4
 
-      - name: Install jq
-        run: sudo apt-get update && sudo apt-get install -y jq
-
-      - name: Lock closed issues
+      - name: Perbaiki file hx, commit, push
         run: |
-          issues=$(curl -s -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/${{ github.repository }}/issues?state=closed" | jq -r '.[] | .number')
-          for issue in $issues; do
-            curl -s -X PUT -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" -d '{"locked":true}' "https://api.github.com/repos/${{ github.repository }}/issues/$issue/lock"
-          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          python3 fix_source.py --push
