@@ -20,7 +20,7 @@ def edit(path, fn):
 def rx(pattern, repl):
     return lambda t: re.sub(pattern, repl, t, count=1)
 
-# 1-3. Kurung kurawal berlebih (sudah pernah dijalankan)
+# 1-3. Kurung kurawal berlebih
 edit("source/states/PlayState.hx",
      rx(r"(\n\t\}\n)\t\}(\s*\n\s*public var strumsBlocked)", r"\1\2"))
 edit("source/states/editors/EditorPlayState.hx",
@@ -44,7 +44,7 @@ def fix_music(t):
             nxt = next((x.strip() for x in lines[i + 1:] if x.strip()), "")
             if nxt == "}":
                 if depth <= 0:
-                    continue  # #else tanpa #if: hapus
+                    continue
                 if n_if > n_end:
                     out.append(l)
                     out.append(l[:len(l) - len(l.lstrip())] + "#end")
@@ -55,7 +55,7 @@ def fix_music(t):
 
 edit("source/gameObjects/ui/MusicPlayer.hx", fix_music)
 
-# 5. project.xml: macro flash dipindah ke paling atas, include('my.pack') dihapus
+# 5. project.xml: macro flash di paling atas, include('my.pack') dihapus
 def fix_xml(t):
     t = re.sub(r"[ \t]*<haxeflag name=\"--macro\" value=\"(allowPackage\('flash'\)|include\('my\.pack'\))\" />[ \t]*\n", "", t)
     flag = ("\n\t<!-- Macro fix: harus paling atas -->\n"
@@ -64,7 +64,19 @@ def fix_xml(t):
 
 edit("project.xml", fix_xml)
 
-# 6. Laporan #if / #end yang tidak seimbang (hanya info, tidak mengubah file)
+# 6. import.hx: #end dari '#if !macro' dipindah ke paling bawah file
+def fix_import(t):
+    if "//IMPORT_GUARD_FIXED" in t:
+        return t
+    new, n = re.subn(r"(using StringTools;)[ \t]*\r?\n[ \t]*#end[ \t]*(\r?\n)", r"\1\2", t, count=1)
+    if n == 0:
+        print("import.hx: pola 'using StringTools; #end' tidak ketemu, tidak diubah")
+        return t
+    return "//IMPORT_GUARD_FIXED\n" + new.rstrip("\n") + "\n\n#end\n"
+
+edit("source/import.hx", fix_import)
+
+# 7. Laporan #if / #end tidak seimbang (info saja)
 skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
 print("\n== Cek #if / #end ==")
 for f in Path("source").rglob("*.hx"):
@@ -76,5 +88,5 @@ for f in Path("source").rglob("*.hx"):
 
 if "--push" in sys.argv and changed:
     subprocess.run(["git", "add", *sorted(changed)], check=True)
-    subprocess.run(["git", "commit", "-m", "Fix source: macro flash, #else, kurung"], check=True)
+    subprocess.run(["git", "commit", "-m", "Fix source: import guard, macro flash, #else"], check=True)
     subprocess.run(["git", "push"], check=True)
