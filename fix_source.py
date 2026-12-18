@@ -21,11 +21,10 @@ def rx(pattern, repl):
     return lambda t: re.sub(pattern, repl, t, count=1)
 
 def guard_discord(t):
-    # bungkus panggilan DiscordClient yang belum dibungkus (Discord cuma ada di desktop)
     return re.sub(r"^([ \t]*)(DiscordClient\.[^\n]*?;)[ \t]*$",
                   r"\1#if DISCORD_ALLOWED \2 #end", t, flags=re.M)
 
-# 1-3. Kurung kurawal berlebih (aman dijalankan ulang)
+# 1-3. Kurung kurawal berlebih
 edit("source/states/PlayState.hx",
      rx(r"(\n\t\}\n)\t\}(\s*\n\s*public var strumsBlocked)", r"\1\2"))
 edit("source/states/editors/EditorPlayState.hx",
@@ -60,7 +59,7 @@ def fix_music(t):
 
 edit("source/gameObjects/ui/MusicPlayer.hx", fix_music)
 
-# 5. project.xml: macro flash di paling atas (hanya sekali)
+# 5. project.xml: macro flash di paling atas (sekali saja)
 def fix_xml(t):
     if "Macro fix: harus paling atas" in t:
         return t
@@ -91,7 +90,7 @@ def fix_storage(t):
 
 edit("source/mobile/backend/StorageUtil.hx", fix_storage)
 
-# 8. MusicBeatState: dua fungsi destroy digabung jadi satu + guard Discord
+# 8. MusicBeatState: dua destroy digabung + guard Discord
 def fix_musicbeat(t):
     if t.count("override function destroy") >= 2:
         t2, n = re.subn(
@@ -140,7 +139,14 @@ def fix_icon(t):
 
 edit("source/backend/windows/AppIcon.hx", fix_icon)
 
-# 12. Laporan #if / #end tidak seimbang (info saja)
+# 12. FlashingState: #end yatim setelah loop add(i)
+def fix_flashing(t):
+    return re.sub(r"(for \(i in \[fog, bg, sign, warnText, vignette\]\)\s*\n\s*add\(i\);[ \t]*\r?\n)[ \t]*#end[ \t]*\r?\n",
+                  r"\1", t, count=1)
+
+edit("source/states/FlashingState.hx", fix_flashing)
+
+# 13. Laporan #if / #end tidak seimbang (info saja)
 skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
 print("\n== Cek #if / #end ==")
 for f in Path("source").rglob("*.hx"):
@@ -152,5 +158,5 @@ for f in Path("source").rglob("*.hx"):
 
 if "--push" in sys.argv and changed:
     subprocess.run(["git", "add", *sorted(changed)], check=True)
-    subprocess.run(["git", "commit", "-m", "Fix source: destroy, positionFPS, Process, AppIcon, StoryMenu"], check=True)
+    subprocess.run(["git", "commit", "-m", "Fix source: FlashingState, destroy, positionFPS, dll"], check=True)
     subprocess.run(["git", "push"], check=True)
