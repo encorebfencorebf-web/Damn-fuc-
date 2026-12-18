@@ -108,9 +108,77 @@ jobs:
           EOF
           python3 cek_if.py
 
+      # Lapis 1: buang atribut if="lime >= ..." dari template manifest
+      - name: Patch template manifest
+        run: |
+          echo "== File yang mengandung atribut if=\"lime ...\" =="
+          grep -rlE 'if="lime (&ge;|&gt;=|>=|≥)' . \
+            --include=*.xml --include=*.template --include=*.tpl 2>/dev/null | tee /tmp/patched.txt || true
+          while read -r f; do
+            [ -z "$f" ] && continue
+            sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$f"
+            echo "Dipatch: $f"
+          done < /tmp/patched.txt
+          echo "== Cek file_paths.xml (dipakai FileProvider) =="
+          find . -name "file_paths.xml" -not -path "./export/*" | head || true
+
       # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
       - name: Compile
+        id: compile
+        continue-on-error: true
         run: haxelib run lime build android -armv7 -arm64 -final
+
+      # Lapis 2: kalau Gradle gagal karena manifest, perbaiki lalu jalankan Gradle saja
+      - name: Fallback - perbaiki manifest dan jalankan Gradle
+        if: steps.compile.outcome == 'failure'
+        run: |
+          M=export/release/android/bin/app/src/main/AndroidManifest.xml
+          if [ ! -f "$M" ]; then
+            echo "Manifest tidak ada, kegagalan terjadi sebelum tahap Gradle (cek log Compile)."
+            exit 1
+          fi
+          sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$M"
+          python3 - <<'EOF'
+          import xml.dom.minidom
+          xml.dom.minidom.parse("export/release/android/bin/app/src/main/AndroidManifest.xml")
+          print("Manifest XML valid")
+          EOF
+          cd export/release/android/bin
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      # Lapis 3: debug kalau masih gagal
+      - name: Debug AndroidManifest
+        if: failure()
+        run: |
+          M=export/release/android/bin/app/src/main/AndroidManifest.xml
+          find export -name "AndroidManifest.xml" 2>/dev/null || true
+          python3 - <<'EOF'
+          import xml.dom.minidom, re
+          p = "export/release/android/bin/app/src/main/AndroidManifest.xml"
+          try:
+              raw = open(p, "rb").read()
+          except Exception as e:
+              print("TIDAK BISA BACA FILE:", e)
+              raise SystemExit
+          try:
+              xml.dom.minidom.parseString(raw)
+              print("XML valid")
+          except Exception as e:
+              print("XML ERROR:", e)
+          for m in re.finditer(r"::[A-Za-z_.]+::", raw.decode("utf-8", "replace")):
+              print("PLACEHOLDER KOSONG:", m.group(0))
+          EOF
+          echo "===== ISI MANIFEST ====="
+          cat -n "$M" || true
+
+      - name: Upload manifest (debug)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-manifest
+          path: export/release/android/bin/app/src/main/AndroidManifest.xml
+          if-no-files-found: ignore
 
       - name: Locate APK
         run: |
@@ -119,6 +187,7 @@ jobs:
             echo "APK tidak ditemukan"
             exit 1
           fi
+          echo "APK: $APK"
           mkdir -p dist
           cp "$APK" dist/
 
