@@ -1,25 +1,3 @@
-/*
- * Copyright (C) 2024 Mobile Porting Team
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
-
 package mobile.backend;
 
 import sys.io.Process;
@@ -38,14 +16,20 @@ class StorageUtil
 	// root directory, used for handling the saved storage type and path
 	public static final rootDir:String = LimeSystem.applicationStorageDirectory;
 
+	// konstanta String biasa (bukan di dalam enum abstract)
+	public static final forcedPath:String = '/storage/emulated/0/';
+	public static final packageNameLocal:String = 'com.demolitiondon96.funkinavi';
+	public static final fileLocal:String = 'Funkin.avi';
+
 	public static function getStorageDirectory(?force:Bool = false):String
 	{
 		var daPath:String = '';
 		#if android
-		if (!FileSystem.exists(rootDir + 'storagetype.txt'))
-			File.saveContent(rootDir + 'storagetype.txt', ClientPrefs.data.storageType);
+		// selalu pakai EXTERNAL: /storage/emulated/0/Funkin.avi/
 		var curStorageType:String = 'EXTERNAL';
 		daPath = force ? StorageType.fromStrForce(curStorageType) : StorageType.fromStr(curStorageType);
+		if (daPath == null || daPath == '')
+			daPath = forcedPath + fileLocal;
 		daPath = Path.addTrailingSlash(daPath);
 		#elseif ios
 		daPath = LimeSystem.documentsDirectory;
@@ -68,10 +52,12 @@ class StorageUtil
 				CoolUtil.showPopUp('$fileName has been saved.', "Success!");
 		}
 		catch (e:Exception)
+		{
 			if (alert)
-				CoolUtil.showPopUp('$fileName couldn\'t be saved.\n(${e.message})', "Error!")
+				CoolUtil.showPopUp('$fileName couldn\'t be saved.\n(${e.message})', "Error!");
 			else
 				trace('$fileName couldn\'t be saved. (${e.message})');
+		}
 	}
 
 	#if android
@@ -98,13 +84,14 @@ class StorageUtil
 
 		try
 		{
-			if (!FileSystem.exists(StorageUtil.getStorageDirectory()))
-				FileSystem.createDirectory(StorageUtil.getStorageDirectory());
+			var dir:String = StorageUtil.getStorageDirectory();
+			if (!FileSystem.exists(dir))
+				FileSystem.createDirectory(dir);
 		}
 		catch (e:Dynamic)
 		{
-			CoolUtil.showPopUp('Please create directory to\n' + StorageUtil.getStorageDirectory(true) + '\nPress OK to close the game', 'Error!');
-			LimeSystem.exit(1);
+			// jangan keluar diam-diam; cukup beri tahu
+			CoolUtil.showPopUp('Please create directory to\n' + StorageUtil.getStorageDirectory(true) + '\nthen restart the game', 'Error!');
 		}
 	}
 
@@ -135,46 +122,41 @@ class StorageUtil
 @:runtimeValue
 enum abstract StorageType(String) from String to String
 {
-	final forcedPath = '/storage/emulated/0/';
-	final packageNameLocal = 'com.demolitiondon96.funkinavi';
-	final fileLocal = 'Funkin.avi';
-
 	var EXTERNAL_DATA = "EXTERNAL_DATA";
 	var EXTERNAL_OBB = "EXTERNAL_OBB";
 	var EXTERNAL_MEDIA = "EXTERNAL_MEDIA";
 	var EXTERNAL = "EXTERNAL";
 
-	public static function fromStr(str:String):StorageType
+	public static function fromStr(str:String):String
 	{
-		final EXTERNAL_DATA = AndroidContext.getExternalFilesDir();
-		final EXTERNAL_OBB = AndroidContext.getObbDir();
-		final EXTERNAL_MEDIA = AndroidEnvironment.getExternalStorageDirectory() + '/Android/media/' + lime.app.Application.current.meta.get('packageName');
-		final EXTERNAL = AndroidEnvironment.getExternalStorageDirectory() + '/' + lime.app.Application.current.meta.get('file');
+		final dataDir:String = Std.string(AndroidContext.getExternalFilesDir());
+		final obbDir:String = Std.string(AndroidContext.getObbDir());
+		final root:String = Std.string(AndroidEnvironment.getExternalStorageDirectory());
+		final mediaDir:String = root + '/Android/media/' + Std.string(lime.app.Application.current.meta.get('packageName'));
+		final externalDir:String = root + '/' + StorageUtil.fileLocal;
 
 		return switch (str)
 		{
-			case "EXTERNAL_DATA": EXTERNAL_DATA;
-			case "EXTERNAL_OBB": EXTERNAL_OBB;
-			case "EXTERNAL_MEDIA": EXTERNAL_MEDIA;
-			case "EXTERNAL": EXTERNAL;
-			default: StorageUtil.getExternalDirectory(str) + '.' + fileLocal;
+			case "EXTERNAL_DATA": dataDir;
+			case "EXTERNAL_OBB": obbDir;
+			case "EXTERNAL_MEDIA": mediaDir;
+			case "EXTERNAL": externalDir;
+			default: StorageUtil.getExternalDirectory(str) + '.' + StorageUtil.fileLocal;
 		}
 	}
 
-	public static function fromStrForce(str:String):StorageType
+	public static function fromStrForce(str:String):String
 	{
-		final EXTERNAL_DATA = forcedPath + 'Android/data/' + packageNameLocal + '/files';
-		final EXTERNAL_OBB = forcedPath + 'Android/obb/' + packageNameLocal;
-		final EXTERNAL_MEDIA = forcedPath + 'Android/media/' + packageNameLocal;
-		final EXTERNAL = forcedPath + fileLocal;
+		final root:String = StorageUtil.forcedPath;
+		final pkg:String = StorageUtil.packageNameLocal;
 
 		return switch (str)
 		{
-			case "EXTERNAL_DATA": EXTERNAL_DATA;
-			case "EXTERNAL_OBB": EXTERNAL_OBB;
-			case "EXTERNAL_MEDIA": EXTERNAL_MEDIA;
-			case "EXTERNAL": EXTERNAL;
-			default: StorageUtil.getExternalDirectory(str) + '.' + fileLocal;
+			case "EXTERNAL_DATA": root + 'Android/data/' + pkg + '/files';
+			case "EXTERNAL_OBB": root + 'Android/obb/' + pkg;
+			case "EXTERNAL_MEDIA": root + 'Android/media/' + pkg;
+			case "EXTERNAL": root + StorageUtil.fileLocal;
+			default: StorageUtil.getExternalDirectory(str) + '.' + StorageUtil.fileLocal;
 		}
 	}
 }
