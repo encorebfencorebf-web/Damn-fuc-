@@ -1,149 +1,182 @@
-name: Release
-on: workflow_dispatch
+name: Build Android (32+64 bit) and Release
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
 
 permissions:
   contents: write
-  discussions: write
 
 env:
-  PROJECT_NAME: PsychEngine
+  HAXE_VERSION: 4.3.2
 
 jobs:
   build:
-    name: ${{ matrix.name }}
-    strategy:
-      matrix:
-        include:
-          - name: Windows x64
-            os: windows-2022
-            buildArgs: "windows -final -X64 -D HXCPP_X64 -D 64bits"
-            artifactName: Windows x64
-            artifactPath: export\release\windows\bin\*
-          - name: Windows x32
-            os: windows-2022
-            buildArgs: "windows -final -X32 -D HXCPP_X32 -D 32bits"
-            artifactName: Windows x32
-            artifactPath: export\32bit\windows\bin\*
-          - name: Linux
-            os: ubuntu-22.04
-            buildArgs: "linux -final"
-            artifactName: Linux
-            artifactPath: export/release/linux/bin/*
-          - name: MacOS
-            os: macos-15
-            buildArgs: "mac -final"
-            artifactName: MacOS
-            artifactPath: export/release/macos/bin/*
-          - name: Android x64
-            os: macos-15
-            buildArgs: "android -final -ONLY_ARM64"
-            artifactName: Android x64
-            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
-          - name: Android x32
-            os: macos-15
-            buildArgs: "android -final -ONLY_ARMV7"
-            artifactName: Android x32
-            artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
-          - name: iOS
-            os: macos-15
-            buildArgs: "ios -final -nosign"
-            artifactName: iOS
-            artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
-    uses: ./.github/workflows/build.yml
-    with:
-        name: ${{ matrix.name }}
-        os: ${{ matrix.os }}
-        buildArgs: ${{ matrix.buildArgs }}
-        artifactName: ${{ matrix.artifactName }}
-        artifactPath: ${{ matrix.artifactPath }}
-
-  Releaser:
-    needs: [build]
+    name: Build APK universal (armv7 + arm64)
     runs-on: ubuntu-latest
-    permissions: write-all
     steps:
-      - name: Download Windows x64 Build
-        uses: actions/download-artifact@main
-        with:
-          name: Windows x64
-          path: /home/runner/Windows-x64
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Zip Windows x64 Build For Release
+      - name: Setup Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install libraries
         run: |
-          cd /home/runner/Windows-x64
-          zip -r "/home/runner/${{ env.PROJECT_NAME }}-Windows-x64.zip" .
+          haxelib install hmm --quiet
+          haxelib run hmm install --quiet
+          haxelib install hscript-iris 1.1.3 --quiet
 
-      - name: Download Windows x32 Build
-        uses: actions/download-artifact@main
-        with:
-          name: Windows x32
-          path: /home/runner/Windows-x32
+          cat > cek_lib.py <<'EOF'
+          import glob, subprocess
+          import xml.etree.ElementTree as ET
 
-      - name: Zip Windows x32 Build For Release
+          files = [f for f in glob.glob('*.xml') if f.lower() == 'project.xml']
+          for lib in ET.parse(files[0]).getroot().iter('haxelib'):
+              name, ver = lib.get('name'), lib.get('version')
+              if not name:
+                  continue
+              if subprocess.run(['haxelib', 'libpath', name], capture_output=True).returncode == 0:
+                  continue
+              cmd = ['haxelib', 'install', name] + ([ver] if ver else [])
+              print('Install:', name, ver or '', flush=True)
+              subprocess.run(cmd + ['--quiet', '--skip-dependencies'])
+          EOF
+          python3 cek_lib.py
+
+      # hxcpp dari git harus di-compile dulu sebelum dipakai
+      - name: Build hxcpp tools
         run: |
-          cd /home/runner/Windows-x32
-          zip -r "/home/runner/${{ env.PROJECT_NAME }}-Windows-x32.zip" .
+          HXCPP=$(haxelib libpath hxcpp)
+          (cd "$HXCPP/tools/run" && haxe compile.hxml)
+          (cd "$HXCPP/tools/hxcpp" && haxe compile.hxml)
 
-      - name: Download Linux Build
-        uses: actions/download-artifact@main
-        with:
-          name: Linux
-          path: /home/runner/Linux
-
-      - name: Tar Linux Build For Release
+      - name: Configure Lime for Android
         run: |
-          cd /home/runner/Linux
-          tar czf "/home/runner/${{ env.PROJECT_NAME }}-Linux.tar" .
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
+          haxelib run lime config JAVA_HOME $JAVA_HOME
+          haxelib run lime config ANDROID_SETUP true
 
-      - name: Download MacOS Build
-        uses: actions/download-artifact@main
-        with:
-          name: MacOS
-          path: /home/runner/MacOS
-
-      - name: Tar MacOS Build For Release
+      # Perbaikan kode otomatis sebelum compile
+      - name: Perbaiki kode
         run: |
-          cd /home/runner/MacOS
-          tar czf "/home/runner/${{ env.PROJECT_NAME }}-MacOS.tar" .
+          cat > fix_build.py <<'EOF'
+          import pathlib, re
 
-      - name: Download Android x64 Build
-        uses: actions/download-artifact@main
+          # 1. import harus berada di atas semua deklarasi
+          f = pathlib.Path('source/substates/GameOverScreens.hx')
+          s = f.read_text(encoding='utf-8')
+          s = re.sub(r'^import lime\.ui\.Haptic;[ \t]*\n', '', s, flags=re.M)
+          assert 'import openfl.Lib;' in s, 'anchor import tidak ketemu'
+          s = s.replace('import openfl.Lib;', 'import openfl.Lib;\nimport lime.ui.Haptic;', 1)
+          # DiscordClient hanya untuk desktop
+          s = re.sub(r'^([ \t]*)DiscordClient\.shutdown\(\);',
+                     r'\1#if DISCORD_ALLOWED DiscordClient.shutdown(); #end', s, flags=re.M)
+          f.write_text(s, encoding='utf-8')
+
+          # 2. #end yang hilang setelah tombol A
+          f = pathlib.Path('source/states/editors/ChartingState.hx')
+          s = f.read_text(encoding='utf-8')
+          s, n = re.subn(r'(\n[ \t]*\})(\n[ \t]*\}\s*\n\s*strumLineNotes\.visible = quant\.visible)',
+                         r'\1\n\t\t\t#end\2', s)
+          print('ChartingState diperbaiki:', n)
+          f.write_text(s, encoding='utf-8')
+          EOF
+          python3 fix_build.py
+
+      - name: Cek if dan end
+        run: |
+          cat > cek_if.py <<'EOF'
+          import pathlib, re
+          skip = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
+          for f in pathlib.Path('source').rglob('*.hx'):
+              code = skip.sub('', f.read_text(errors='ignore'))
+              a = len(re.findall(r'#if\b', code))
+              b = len(re.findall(r'#end\b', code))
+              if a != b:
+                  print(f'{f}: #if={a} #end={b}')
+          EOF
+          python3 cek_if.py
+
+      # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
+      - name: Compile
+        run: haxelib run lime build android -armv7 -arm64 -final
+
+      # Jalan hanya kalau Compile gagal
+      - name: Debug AndroidManifest
+        if: failure()
+        run: |
+          M=export/release/android/bin/app/src/main/AndroidManifest.xml
+          echo "===== FILE MANIFEST YANG ADA ====="
+          find export -name "AndroidManifest.xml" 2>/dev/null
+
+          python3 - <<'EOF'
+          import xml.dom.minidom, re
+          p = "export/release/android/bin/app/src/main/AndroidManifest.xml"
+          try:
+              raw = open(p, "rb").read()
+          except Exception as e:
+              print("TIDAK BISA BACA FILE:", e)
+              raise SystemExit
+          try:
+              xml.dom.minidom.parseString(raw)
+              print("XML valid")
+          except Exception as e:
+              print("XML ERROR:", e)
+          txt = raw.decode("utf-8", errors="replace")
+          for m in re.finditer(r"::[A-Za-z_.]+::", txt):
+              print("PLACEHOLDER KOSONG:", m.group(0))
+          for i, line in enumerate(txt.splitlines(), 1):
+              if any(ord(c) < 32 and c not in "\t\r\n" for c in line):
+                  print(f"KARAKTER KONTROL di baris {i}")
+              if "\ufffd" in line:
+                  print(f"KARAKTER RUSAK di baris {i}")
+          EOF
+
+          echo "===== ISI MANIFEST ====="
+          cat -n "$M" || true
+
+      - name: Upload manifest (debug)
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          name: Android x64
-          path: /home/runner
+          name: debug-manifest
+          path: export/release/android/bin/app/src/main/AndroidManifest.xml
+          if-no-files-found: ignore
 
-      - name: Move Android x64 File
-        run: mv /home/runner/${{ env.PROJECT_NAME }}-release.apk /home/runner/${{ env.PROJECT_NAME }}-Android-x64.apk
+      - name: Locate APK
+        run: |
+          APK=$(find export -name "*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "APK tidak ditemukan"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$APK" dist/
 
-      - name: Download Android x32 Build
-        uses: actions/download-artifact@main
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: Android x32
-          path: /home/runner
+          name: android-universal-apk
+          path: dist/*.apk
+          if-no-files-found: error
 
-      - name: Move Android x32 File
-        run: mv /home/runner/${{ env.PROJECT_NAME }}-release.apk /home/runner/${{ env.PROJECT_NAME }}-Android-x32.apk
-
-      - name: Download iOS Build
-        uses: actions/download-artifact@main
-        with:
-          name: iOS
-          path: ${{ github.workspace }}
-
-      - name: Move iOS File
-        run: mv ${{ github.workspace }}/${{ env.PROJECT_NAME }}.ipa /home/runner/${{ env.PROJECT_NAME }}-iOS.ipa
-
-      - name: Download all workflow run artifacts
-        uses: actions/download-artifact@v4
-
-      - name: Publish The Release
+      - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Template"
-          tag_name: "0.6.3"
-          last_release: false
-          files: |
-            /home/runner/*.apk
-            /home/runner/*.ipa
-            /home/runner/*.tar
-            /home/runner/*.zip
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          body: |
+            APK universal (32 bit armv7 + 64 bit arm64).
+            Commit: ${{ github.sha }}
+          files: dist/*.apk
