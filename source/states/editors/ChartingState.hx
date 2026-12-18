@@ -2175,6 +2175,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 					changeSection(curSec - shiftThing);
 				}
 			}
+			#end
 		}
 
 		strumLineNotes.visible = quant.visible = vortex;
