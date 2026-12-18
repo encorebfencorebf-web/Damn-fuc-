@@ -30,6 +30,52 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Cache dependency Gradle supaya tidak unduh ulang tiap build
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('project.xml', 'hmm.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      # Mirror Maven Central + retry, berlaku untuk semua Gradle (termasuk dari lime)
+      - name: Setup Gradle mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/mirror.gradle <<'EOF'
+          def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url mirror }
+                  }
+              }
+              repositories {
+                  maven { url mirror }
+              }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      maven { url mirror }
+                      gradlePluginPortal()
+                      google()
+                  }
+              }
+          }
+          EOF
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          systemProp.org.gradle.internal.http.connectionTimeout=120000
+          systemProp.org.gradle.internal.http.socketTimeout=120000
+          systemProp.org.gradle.internal.repository.max.retries=8
+          systemProp.org.gradle.internal.repository.initial.backoff=2000
+          EOF
+          echo "Init script terpasang:"
+          cat ~/.gradle/init.d/mirror.gradle
+
       - name: Install libraries
         run: |
           haxelib install hmm --quiet
@@ -73,18 +119,15 @@ jobs:
           cat > fix_build.py <<'EOF'
           import pathlib, re
 
-          # 1. import harus berada di atas semua deklarasi
           f = pathlib.Path('source/substates/GameOverScreens.hx')
           s = f.read_text(encoding='utf-8')
           s = re.sub(r'^import lime\.ui\.Haptic;[ \t]*\n', '', s, flags=re.M)
           assert 'import openfl.Lib;' in s, 'anchor import tidak ketemu'
           s = s.replace('import openfl.Lib;', 'import openfl.Lib;\nimport lime.ui.Haptic;', 1)
-          # DiscordClient hanya untuk desktop
           s = re.sub(r'^([ \t]*)DiscordClient\.shutdown\(\);',
                      r'\1#if DISCORD_ALLOWED DiscordClient.shutdown(); #end', s, flags=re.M)
           f.write_text(s, encoding='utf-8')
 
-          # 2. #end yang hilang setelah tombol A
           f = pathlib.Path('source/states/editors/ChartingState.hx')
           s = f.read_text(encoding='utf-8')
           s, n = re.subn(r'(\n[ \t]*\})(\n[ \t]*\}\s*\n\s*strumLineNotes\.visible = quant\.visible)',
@@ -108,10 +151,9 @@ jobs:
           EOF
           python3 cek_if.py
 
-      # Lapis 1: buang atribut if="lime >= ..." dari template manifest
+      # Buang atribut if="lime >= ..." dari template manifest
       - name: Patch template manifest
         run: |
-          echo "== File yang mengandung atribut if=\"lime ...\" =="
           grep -rlE 'if="lime (&ge;|&gt;=|>=|≥)' . \
             --include=*.xml --include=*.template --include=*.tpl 2>/dev/null | tee /tmp/patched.txt || true
           while read -r f; do
@@ -119,7 +161,6 @@ jobs:
             sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$f"
             echo "Dipatch: $f"
           done < /tmp/patched.txt
-          echo "== Cek file_paths.xml (dipakai FileProvider) =="
           find . -name "file_paths.xml" -not -path "./export/*" | head || true
 
       # Dua arsitektur dalam satu APK: armeabi-v7a (32 bit) dan arm64-v8a (64 bit)
@@ -128,57 +169,47 @@ jobs:
         continue-on-error: true
         run: haxelib run lime build android -armv7 -arm64 -final
 
-      # Lapis 2: kalau Gradle gagal karena manifest, perbaiki lalu jalankan Gradle saja
-      - name: Fallback - perbaiki manifest dan jalankan Gradle
+      # Kalau Gradle gagal (manifest / 429), jalankan Gradle saja dengan retry
+      - name: Fallback - Gradle dengan retry
         if: steps.compile.outcome == 'failure'
         run: |
-          M=export/release/android/bin/app/src/main/AndroidManifest.xml
+          B=export/release/android/bin
+          M=$B/app/src/main/AndroidManifest.xml
           if [ ! -f "$M" ]; then
             echo "Manifest tidak ada, kegagalan terjadi sebelum tahap Gradle (cek log Compile)."
             exit 1
           fi
           sed -i -E 's/ if="lime (&ge;|&gt;=|>=|≥) ?[0-9.]+"//g' "$M"
-          python3 - <<'EOF'
-          import xml.dom.minidom
-          xml.dom.minidom.parse("export/release/android/bin/app/src/main/AndroidManifest.xml")
-          print("Manifest XML valid")
-          EOF
-          cd export/release/android/bin
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('$M'); print('Manifest XML valid')"
+          cd $B
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          for i in 1 2 3 4; do
+            echo "=== Percobaan Gradle $i ==="
+            if ./gradlew assembleDebug --no-daemon --refresh-dependencies; then
+              exit 0
+            fi
+            WAIT=$((i * 45))
+            echo "Gagal, tunggu ${WAIT}s lalu coba lagi..."
+            sleep $WAIT
+          done
+          echo "Gradle gagal setelah 4 percobaan"
+          exit 1
 
-      # Lapis 3: debug kalau masih gagal
       - name: Debug AndroidManifest
         if: failure()
         run: |
           M=export/release/android/bin/app/src/main/AndroidManifest.xml
           find export -name "AndroidManifest.xml" 2>/dev/null || true
           python3 - <<'EOF'
-          import xml.dom.minidom, re
+          import xml.dom.minidom
           p = "export/release/android/bin/app/src/main/AndroidManifest.xml"
           try:
-              raw = open(p, "rb").read()
-          except Exception as e:
-              print("TIDAK BISA BACA FILE:", e)
-              raise SystemExit
-          try:
-              xml.dom.minidom.parseString(raw)
+              xml.dom.minidom.parse(p)
               print("XML valid")
           except Exception as e:
               print("XML ERROR:", e)
-          for m in re.finditer(r"::[A-Za-z_.]+::", raw.decode("utf-8", "replace")):
-              print("PLACEHOLDER KOSONG:", m.group(0))
           EOF
-          echo "===== ISI MANIFEST ====="
           cat -n "$M" || true
-
-      - name: Upload manifest (debug)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-manifest
-          path: export/release/android/bin/app/src/main/AndroidManifest.xml
-          if-no-files-found: ignore
 
       - name: Locate APK
         run: |
