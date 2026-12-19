@@ -1,0 +1,177 @@
+name: Download Source (versi terbaru)
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_back:
+        description: "Simpan hasil patch ke repo juga (commit ke branch ini)?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Patch yang sama dengan workflow build (sebelum compile)
+      - name: Perbaiki kode
+        run: |
+          cat > fix_build.py <<'EOF'
+          import pathlib, re
+
+          f = pathlib.Path('source/substates/GameOverScreens.hx')
+          if f.exists():
+              s = f.read_text(encoding='utf-8')
+              s = re.sub(r'^import lime\.ui\.Haptic;[ \t]*\n', '', s, flags=re.M)
+              if 'import openfl.Lib;' in s:
+                  s = s.replace('import openfl.Lib;', 'import openfl.Lib;\nimport lime.ui.Haptic;', 1)
+              s = re.sub(r'^([ \t]*)DiscordClient\.shutdown\(\);',
+                         r'\1#if DISCORD_ALLOWED DiscordClient.shutdown(); #end', s, flags=re.M)
+              f.write_text(s, encoding='utf-8')
+
+          f = pathlib.Path('source/states/editors/ChartingState.hx')
+          if f.exists():
+              s = f.read_text(encoding='utf-8')
+              s, n = re.subn(r'(\n[ \t]*\})(\n[ \t]*\}\s*\n\s*strumLineNotes\.visible = quant\.visible)',
+                             r'\1\n\t\t\t#end\2', s)
+              print('ChartingState diperbaiki:', n)
+              f.write_text(s, encoding='utf-8')
+          EOF
+          python3 fix_build.py
+
+      - name: Terapkan perbaikan source
+        run: |
+          cat > fix_ci.py <<'EOF'
+          import re
+          from pathlib import Path
+
+          def edit(path, fn):
+              p = Path(path)
+              if not p.exists():
+                  print("SKIP (tidak ada):", path)
+                  return
+              old = p.read_text(encoding="utf-8", errors="ignore")
+              new = fn(old)
+              if new != old:
+                  p.write_text(new, encoding="utf-8")
+                  print("FIXED:", path)
+              else:
+                  print("Tidak berubah:", path)
+
+          def fix_project(t):
+              if "Macro fix: harus paling atas" not in t:
+                  t = re.sub(r"[ \t]*<haxeflag name=\"--macro\" value=\"(allowPackage\('flash'\)|include\('my\.pack'\))\" />[ \t]*\r?\n", "", t)
+                  flag = ("\n    <!-- Macro fix: harus paling atas -->\n"
+                          "    <haxeflag name=\"--macro\" value=\"allowPackage('flash')\" />\n")
+                  t = re.sub(r"(<app [^>]*?/>)", lambda m: m.group(1) + flag, t, count=1)
+              if "HXCPP_CHECK_POINTER_ALWAYS" not in t:
+                  block = ("\n    <!-- HXCPP_CHECK_POINTER_ALWAYS -->\n"
+                           "    <haxedef name=\"HXCPP_CHECK_POINTER\" />\n"
+                           "    <haxedef name=\"HXCPP_STACK_LINE\" />\n"
+                           "    <haxedef name=\"HXCPP_STACK_TRACE\" />\n")
+                  t = t.replace("</project>", block + "\n</project>", 1)
+              if 'name="COPYSTATE_ALLOWED"' not in t and Path("source/states/CopyState.hx").exists():
+                  t = re.sub(r'(<define name="HSCRIPT_ALLOWED"[^>]*/>)',
+                             r'\1\n    <define name="COPYSTATE_ALLOWED" if="mobile" />', t, count=1)
+              if "AUTO_ASSETS" not in t and Path("assets").is_dir():
+                  extra = []
+                  for d in sorted(Path("assets").iterdir()):
+                      if d.is_dir() and ('path="assets/%s"' % d.name) not in t:
+                          extra.append('    <assets path="assets/%s" if="mobile" />' % d.name)
+                  if extra:
+                      t = t.replace("</project>", "\n    <!-- AUTO_ASSETS -->\n" + "\n".join(extra) + "\n\n</project>", 1)
+              return t
+
+          edit("project.xml", fix_project)
+
+          edit("source/Main.hx",
+               lambda t: t.replace("#if COPYSTATE_ALLOWED states.CopyState #else TitleState #end;", "TitleState;"))
+
+          def fix_core(t):
+              if "CORE_SAFE" in t:
+                  return t
+              new_fn = (
+                  "public static function createCoreFile()\n"
+                  "\t{\n"
+                  "\t\t// CORE_SAFE\n"
+                  "\t\ttry\n"
+                  "\t\t{\n"
+                  "\t\t\tvar dir:String = lime.system.System.applicationStorageDirectory + \"/core\";\n"
+                  "\t\t\tvar path:String = dir + \"/core.favi\";\n"
+                  "\t\t\tif (FileSystem.exists(path))\n"
+                  "\t\t\t\treturn;\n"
+                  "\t\t\tif (!FileSystem.exists(dir))\n"
+                  "\t\t\t\tFileSystem.createDirectory(dir);\n"
+                  "\t\t\tvar size:Int = 2635645;\n"
+                  "\t\t\tvar core_bytes:Bytes = Bytes.alloc(size);\n"
+                  "\t\t\tfor (i in 0...size)\n"
+                  "\t\t\t\tcore_bytes.set(i, Std.random(256));\n"
+                  "\t\t\tFile.saveBytes(path, core_bytes);\n"
+                  "\t\t}\n"
+                  "\t\tcatch (e:Dynamic)\n"
+                  "\t\t{\n"
+                  "\t\t\ttrace('createCoreFile gagal: ' + Std.string(e));\n"
+                  "\t\t}\n"
+                  "\t}\n"
+              )
+              return re.sub(r"public static function createCoreFile\(\)\s*\{.*?\n\t\}\n",
+                            lambda m: new_fn, t, count=1, flags=re.S)
+
+          edit("source/backend/CoolUtil.hx", fix_core)
+          EOF
+          python3 fix_ci.py
+
+      - name: Hapus file bantu
+        run: rm -f fix_build.py fix_ci.py cek_lib.py cek_if.py
+
+      - name: Simpan hasil patch ke repo (opsional)
+        if: ${{ inputs.commit_back }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Tidak ada perubahan" || {
+            git commit -m "Terapkan patch source (download-source)"
+            git push
+          }
+
+      - name: Kemas source jadi zip
+        run: |
+          mkdir -p out
+          zip -r out/source-terbaru.zip . \
+            -x ".git/*" "export/*" ".haxelib/*" "out/*" "dist/*" "*.log"
+          ls -lh out/source-terbaru.zip
+          echo "== Isi penting =="
+          unzip -l out/source-terbaru.zip | grep -E "project.xml|source/Main.hx|source/Init.hx|FlxRuntimeShader|Hitbox.hx" || true
+
+      - name: Upload source
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-terbaru
+          path: out/source-terbaru.zip
+          retention-days: 1   # batas paling pendek dari GitHub (cadangan)
+
+      - name: Tampilkan tautan unduhan
+        run: |
+          echo "Unduh dalam 1 jam, lalu file dihapus otomatis."
+          echo "Artifact: ${{ steps.upload.outputs.artifact-url }}"
+          echo "### Source siap diunduh (hilang dalam 1 jam)" >> $GITHUB_STEP_SUMMARY
+          echo "[Klik untuk unduh](${{ steps.upload.outputs.artifact-url }})" >> $GITHUB_STEP_SUMMARY
+
+      - name: Tunggu 1 jam lalu hapus artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 3600
+          gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts \
+            --jq '.artifacts[] | select(.name=="source-terbaru") | .id' | while read id; do
+              gh api -X DELETE repos/${{ github.repository }}/actions/artifacts/$id
+              echo "Artifact $id dihapus"
+            done
