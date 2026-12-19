@@ -174,9 +174,49 @@ class FlxRuntimeShader extends FlxShader
 	// ANDROID FIX: texture() tidak ada di GLSL ES 100, namanya texture2D()
 	static final TEXTURE_CALL:EReg = ~/\btexture\s*\(/g;
 
+	// ANDROID FIX: global "vec2 x = openfl_...;" ditolak GLSL ES (initializer harus konstan)
+	// -> deklarasi dibiarkan global, pengisiannya dipindah ke awal main()
+	static function hoistGlobals(src:String):String
+	{
+		var re:EReg = ~/^(\s*)(vec2|vec3|vec4|float)\s+([A-Za-z0-9_]+)\s*=\s*(.*openfl_.*);\s*$/;
+		var depth:Int = 0;
+		var hoisted:Array<String> = [];
+		var out:Array<String> = [];
+
+		for (line in src.split("\n"))
+		{
+			var t = StringTools.trim(line);
+			if (depth == 0 && !StringTools.startsWith(t, "#") && re.match(line))
+			{
+				out.push(re.matched(1) + re.matched(2) + " " + re.matched(3) + ";");
+				hoisted.push(re.matched(3) + " = " + re.matched(4) + ";");
+			}
+			else
+				out.push(line);
+
+			for (i in 0...line.length)
+			{
+				var c = line.charAt(i);
+				if (c == "{")
+					depth++;
+				else if (c == "}")
+					depth--;
+			}
+		}
+
+		var result = out.join("\n");
+		if (hoisted.length == 0)
+			return result;
+
+		var mainRe:EReg = ~/(void\s+(main|mainImage)\s*\([^)]*\)\s*\{)/;
+		var body = hoisted.join("\n");
+		return mainRe.map(result, function(e:EReg) return e.matched(1) + "\n" + body + "\n");
+	}
+
 	static function fixGlslEs(src:String):String
 	{
-		var s = UNIFORM_INIT.replace(src, "$1;");
+		var s = hoistGlobals(src);
+		s = UNIFORM_INIT.replace(s, "$1;");
 		s = TEXTURE_CALL.replace(s, "texture2D(");
 		return INT_AS_FLOAT.replace(s, "$1$2.0$3");
 	}
