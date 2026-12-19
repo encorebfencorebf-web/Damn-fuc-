@@ -1,25 +1,3 @@
-/*
- * Copyright (C) 2024 Mobile Porting Team
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
-
 package mobile.objects;
 
 import flixel.util.FlxSignal.FlxTypedSignal;
@@ -86,30 +64,20 @@ class TouchPad extends MobileInputManager implements IMobileControls
 
 		if (DPad != "NONE")
 		{
-			if (!MobileData.dpadModes.exists(DPad))
+			var dpadData = MobileData.getDPad(DPad);
+			if (dpadData == null)
 				throw 'The touchPad dpadMode "$DPad" doesn\'t exists.';
 
-			for (buttonData in MobileData.dpadModes.get(DPad).buttons)
-			{
-				Reflect.setField(this, buttonData.button,
-					createButton(buttonData.x, buttonData.y, buttonData.graphic, CoolUtil.colorFromString(buttonData.color),
-						Reflect.getProperty(this, buttonData.button).IDs));
-				add(Reflect.field(this, buttonData.button));
-			}
+			addButtonsFrom(dpadData);
 		}
 
 		if (Action != "NONE")
 		{
-			if (!MobileData.actionModes.exists(Action))
+			var actionData = MobileData.getAction(Action);
+			if (actionData == null)
 				throw 'The touchPad actionMode "$Action" doesn\'t exists.';
 
-			for (buttonData in MobileData.actionModes.get(Action).buttons)
-			{
-				Reflect.setField(this, buttonData.button,
-					createButton(buttonData.x, buttonData.y, buttonData.graphic, CoolUtil.colorFromString(buttonData.color),
-						Reflect.getProperty(this, buttonData.button).IDs));
-				add(Reflect.field(this, buttonData.button));
-			}
+			addButtonsFrom(actionData);
 		}
 
 		switch (Extra)
@@ -129,6 +97,23 @@ class TouchPad extends MobileInputManager implements IMobileControls
 		updateTrackedButtons();
 
 		instance = this;
+	}
+
+	function addButtonsFrom(data:TouchButtonsData):Void
+	{
+		for (buttonData in data.buttons)
+		{
+			var existing:Dynamic = Reflect.getProperty(this, buttonData.button);
+			if (existing == null)
+			{
+				trace('TouchPad: tombol "' + buttonData.button + '" tidak dikenal, dilewati');
+				continue;
+			}
+
+			Reflect.setField(this, buttonData.button,
+				createButton(buttonData.x, buttonData.y, buttonData.graphic, CoolUtil.colorFromString(buttonData.color), existing.IDs));
+			add(Reflect.field(this, buttonData.button));
+		}
 	}
 
 	override public function destroy()
@@ -167,6 +152,7 @@ class TouchPad extends MobileInputManager implements IMobileControls
 	public function setExtrasPos()
 	{
 		var int:Int = 0;
+		MobileData.ensureInit();
 		if (MobileData.save.data.extraData == null)
 			setExtrasDefaultPos();
 
