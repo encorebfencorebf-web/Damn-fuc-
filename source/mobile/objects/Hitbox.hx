@@ -1,25 +1,3 @@
-/*
- * Copyright (C) 2024 Mobile Porting Team
- *
- * Permission is hereby granted, free of charge, to any person obtaining a
- * copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- */
-
 package mobile.objects;
 
 import openfl.display.BitmapData;
@@ -43,7 +21,7 @@ class Hitbox extends MobileInputManager implements IMobileControls
 	public var buttonDown:TouchButton = new TouchButton(0, 0, [MobileInputID.HITBOX_DOWN, MobileInputID.NOTE_DOWN]);
 	public var buttonUp:TouchButton = new TouchButton(0, 0, [MobileInputID.HITBOX_UP, MobileInputID.NOTE_UP]);
 	public var buttonRight:TouchButton = new TouchButton(0, 0, [MobileInputID.HITBOX_RIGHT, MobileInputID.NOTE_RIGHT]);
-	
+
 	public var buttonExtra:TouchButton = new TouchButton(0, 0, [MobileInputID.EXTRA_1]);
 	public var buttonExtra2:TouchButton = new TouchButton(0, 0, [MobileInputID.EXTRA_2]);
 
@@ -67,28 +45,39 @@ class Hitbox extends MobileInputManager implements IMobileControls
 				storedButtonsIDs.set(button, Reflect.getProperty(field, 'IDs'));
 		}
 
+		// Ukuran dihitung dari satu sumber, dibulatkan, dan zona paling kanan mengambil sisanya
+		// supaya tidak ada celah/tumpang tindih walau lebar layar tidak habis dibagi 4.
+		var W:Int = FlxG.width;
+		var H:Int = FlxG.height;
+		var q:Int = Std.int(W / 4);
+		var lastW:Int = W - q * 3;
+		var h3:Int = Std.int(H / 4) * 3;
+
+		var camInfo:String = (FlxG.camera != null) ? (FlxG.camera.width + 'x' + FlxG.camera.height + ' zoom=' + FlxG.camera.zoom) : 'null';
+		var stageInfo:String = (FlxG.stage != null) ? (FlxG.stage.stageWidth + 'x' + FlxG.stage.stageHeight) : 'null';
+		trace('Hitbox: FlxG=' + W + 'x' + H + ' stage=' + stageInfo + ' cam=' + camInfo + ' extraMode=' + extraMode);
+
 		switch (extraMode)
 		{
 			case NONE:
-				add(buttonLeft = createHint(0, 0, Std.int(FlxG.width / 4), FlxG.height, 0xFFC24B99));
-				add(buttonDown = createHint(FlxG.width / 4, 0, Std.int(FlxG.width / 4), FlxG.height, 0xFF00FFFF));
-				add(buttonUp = createHint(FlxG.width / 2, 0, Std.int(FlxG.width / 4), FlxG.height, 0xFF12FA05));
-				add(buttonRight = createHint((FlxG.width / 2) + (FlxG.width / 4), 0, Std.int(FlxG.width / 4), FlxG.height, 0xFFF9393F));
+				add(buttonLeft = createHint(0, 0, q, H, 0xFFC24B99));
+				add(buttonDown = createHint(q, 0, q, H, 0xFF00FFFF));
+				add(buttonUp = createHint(q * 2, 0, q, H, 0xFF12FA05));
+				add(buttonRight = createHint(q * 3, 0, lastW, H, 0xFFF9393F));
 			case SINGLE:
-				add(buttonLeft = createHint(0, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFFC24B99));
-				add(buttonDown = createHint(FlxG.width / 4, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFF00FFFF));
-				add(buttonUp = createHint(FlxG.width / 2, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFF12FA05));
-				add(buttonRight = createHint((FlxG.width / 2) + (FlxG.width / 4), offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3,
-					0xFFF9393F));
-				add(buttonExtra = createHint(0, offsetFir, FlxG.width, Std.int(FlxG.height / 4), 0xFF0066FF));
+				add(buttonLeft = createHint(0, offsetSec, q, h3, 0xFFC24B99));
+				add(buttonDown = createHint(q, offsetSec, q, h3, 0xFF00FFFF));
+				add(buttonUp = createHint(q * 2, offsetSec, q, h3, 0xFF12FA05));
+				add(buttonRight = createHint(q * 3, offsetSec, lastW, h3, 0xFFF9393F));
+				add(buttonExtra = createHint(0, offsetFir, W, Std.int(H / 4), 0xFF0066FF));
 			case DOUBLE:
-				add(buttonLeft = createHint(0, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFFC24B99));
-				add(buttonDown = createHint(FlxG.width / 4, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFF00FFFF));
-				add(buttonUp = createHint(FlxG.width / 2, offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3, 0xFF12FA05));
-				add(buttonRight = createHint((FlxG.width / 2) + (FlxG.width / 4), offsetSec, Std.int(FlxG.width / 4), Std.int(FlxG.height / 4) * 3,
-					0xFFF9393F));
-				add(buttonExtra2 = createHint(Std.int(FlxG.width / 2), offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), 0xA6FF00));
-				add(buttonExtra = createHint(0, offsetFir, Std.int(FlxG.width / 2), Std.int(FlxG.height / 4), 0xFF0066FF));
+				var halfW:Int = Std.int(W / 2);
+				add(buttonLeft = createHint(0, offsetSec, q, h3, 0xFFC24B99));
+				add(buttonDown = createHint(q, offsetSec, q, h3, 0xFF00FFFF));
+				add(buttonUp = createHint(q * 2, offsetSec, q, h3, 0xFF12FA05));
+				add(buttonRight = createHint(q * 3, offsetSec, lastW, h3, 0xFFF9393F));
+				add(buttonExtra2 = createHint(halfW, offsetFir, W - halfW, Std.int(H / 4), 0xA6FF00));
+				add(buttonExtra = createHint(0, offsetFir, halfW, Std.int(H / 4), 0xFF0066FF));
 		}
 
 		for (button in Reflect.fields(this))
@@ -158,7 +147,7 @@ class Hitbox extends MobileInputManager implements IMobileControls
 
 				hintLaneTween = FlxTween.tween(hint.label, {alpha: 0.00001}, ClientPrefs.data.controlsAlpha / 10, {
 					ease: FlxEase.circInOut,
-					onComplete: (twn:FlxTween) -> hintTween = null
+					onComplete: (twn:FlxTween) -> hintLaneTween = null
 				});
 			}
 
@@ -179,7 +168,7 @@ class Hitbox extends MobileInputManager implements IMobileControls
 
 				hintLaneTween = FlxTween.tween(hint.label, {alpha: ClientPrefs.data.controlsAlpha}, ClientPrefs.data.controlsAlpha / 100, {
 					ease: FlxEase.circInOut,
-					onComplete: (twn:FlxTween) -> hintTween = null
+					onComplete: (twn:FlxTween) -> hintLaneTween = null
 				});
 			}
 		}
@@ -204,6 +193,12 @@ class Hitbox extends MobileInputManager implements IMobileControls
 
 	function createHintGraphic(Width:Int, Height:Int, ?isLane:Bool = false):FlxGraphic
 	{
+		// jaga-jaga: BitmapData tidak boleh berukuran 0
+		if (Width < 1)
+			Width = 1;
+		if (Height < 1)
+			Height = 1;
+
 		var shape:Shape = new Shape();
 		shape.graphics.beginFill(0xFFFFFF);
 
