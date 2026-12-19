@@ -171,9 +171,13 @@ class FlxRuntimeShader extends FlxShader
 	// ANDROID FIX: "float x = 1;" ditolak GLSL ES, harus "1.0"
 	static final INT_AS_FLOAT:EReg = ~/(float\s+[A-Za-z0-9_]+\s*=\s*)(-?[0-9]+)(\s*;)/g;
 
+	// ANDROID FIX: texture() tidak ada di GLSL ES 100, namanya texture2D()
+	static final TEXTURE_CALL:EReg = ~/\btexture\s*\(/g;
+
 	static function fixGlslEs(src:String):String
 	{
 		var s = UNIFORM_INIT.replace(src, "$1;");
+		s = TEXTURE_CALL.replace(s, "texture2D(");
 		return INT_AS_FLOAT.replace(s, "$1$2.0$3");
 	}
 
